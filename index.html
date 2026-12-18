@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <title>نَفَس - الإقلاع عن التدخين</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- شاشة البداية: إعداد -->
+  <section id="setup" class="screen hidden">
+    <h1>أهلاً فيك 👋</h1>
+    <p class="sub">خلينا نجهّز التطبيق لإلك. هاد بياخد دقيقة.</p>
+
+    <label>كم سيجارة كنت تدخّن باليوم؟
+      <input type="number" id="perDay" min="1" value="10" inputmode="numeric">
+    </label>
+
+    <label>كم سعر علبة السجاير؟
+      <input type="number" id="packPrice" min="0" step="0.5" value="3" inputmode="decimal">
+    </label>
+
+    <label>كم سيجارة بالعلبة؟
+      <input type="number" id="packSize" min="1" value="20" inputmode="numeric">
+    </label>
+
+    <label>اسم العملة
+      <input type="text" id="currency" value="$">
+    </label>
+
+    <label>متى بلّشت الإقلاع؟
+      <input type="datetime-local" id="quitDate">
+    </label>
+
+    <button class="btn primary" id="startBtn">يلا نبلّش 💪</button>
+  </section>
+
+  <!-- الشاشة الرئيسية -->
+  <main id="home" class="screen hidden">
+    <header>
+      <h1>نَفَس 🌿</h1>
+      <button class="icon-btn" id="settingsBtn" aria-label="الإعدادات">⚙️</button>
+    </header>
+
+    <div class="card big">
+      <div class="label">صرلك بدون تدخين</div>
+      <div class="timer" id="timer">0 يوم</div>
+      <div class="timer-sub" id="timerSub">0 ساعة · 0 دقيقة</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="num" id="saved">0</div>
+        <div class="label">وفّرت</div>
+      </div>
+      <div class="card">
+        <div class="num" id="avoided">0</div>
+        <div class="label">سيجارة ما دخنتها</div>
+      </div>
+      <div class="card">
+        <div class="num" id="lifeGained">0</div>
+        <div class="label">دقيقة حياة مكسوبة*</div>
+      </div>
+      <div class="card">
+        <div class="num" id="streakBest">0</div>
+        <div class="label">أطول مدة (أيام)</div>
+      </div>
+    </div>
+    <p class="note">* تقدير تقريبي: حوالي 11 دقيقة لكل سيجارة.</p>
+
+    <button class="btn craving" id="cravingBtn">🔥 عندي رغبة بالتدخين هلق</button>
+    <button class="btn danger" id="slipBtn">دخّنت (ابدأ من جديد)</button>
+
+    <div class="card">
+      <h2>إنجازاتك الصحية</h2>
+      <ul id="milestones" class="milestones"></ul>
+    </div>
+
+    <div class="card quote" id="quote"></div>
+  </main>
+
+  <!-- شاشة الرغبة -->
+  <section id="craving" class="screen hidden craving-screen">
+    <h2>خليك قوي، الرغبة بتروح 💚</h2>
+    <p class="sub">الرغبة بتستمر غالباً 3 إلى 5 دقائق بس.</p>
+
+    <div class="breath-wrap">
+      <div class="breath" id="breath"></div>
+      <div class="breath-text" id="breathText">جاهز؟</div>
+    </div>
+
+    <div class="count" id="cravingTimer">05:00</div>
+
+    <div class="card">
+      <h3>جرّب هالأشياء:</h3>
+      <ul class="tips">
+        <li>اشرب كاسة ماء ببطء 💧</li>
+        <li>امشي شوي أو غيّر المكان 🚶</li>
+        <li>افرك سنانك أو امضغ علكة 🍬</li>
+        <li>اتصل بصديق أو احكي مع حدا 📞</li>
+        <li>تذكّر ليش بدأت: <b id="whyText"></b></li>
+      </ul>
+    </div>
+
+    <button class="btn primary" id="backBtn">عدّت الرغبة ✅</button>
+  </section>
+
+  <!-- الإعدادات -->
+  <section id="settings" class="screen hidden">
+    <h2>الإعدادات</h2>
+    <label>ليش بدك تقلع؟ (رح نذكّرك فيه)
+      <input type="text" id="whyInput" placeholder="مثلاً: عشان صحتي وعيلتي">
+    </label>
+    <button class="btn primary" id="saveSettings">حفظ</button>
+    <button class="btn" id="closeSettings">رجوع</button>
+    <button class="btn danger" id="resetAll">مسح كل شي</button>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
