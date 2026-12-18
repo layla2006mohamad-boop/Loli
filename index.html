@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نَفَس</title>
-<meta name="claude:search" content="تطبيق عربي للإقلاع عن التدخين يحفّزك كل يوم. يعرض الوقت بدون تدخين وشريط تقدّم للإنجاز الصحي القادم، والمبلغ الموفّر مع هدف شراء تختاره، وسببك الشخصي، وعدد مرات مقاومة الرغبة. فيه زر للرغبة الطارئة مع تمرين تنفس ومؤقت. يشبه عدّادات الإقلاع عن التدخين. تصميم داكن وفاتح هادئ بألوان خضراء.">
+<meta name="claude:search" content="تطبيق عربي للإقلاع عن التدخين يحفّزك كل يوم. عدّاد الوقت وشريط تقدّم للإنجاز الصحي، المبلغ الموفّر ومكافأة تختارها، سببك الشخصي، كلمات حلوة بلهجة سورية، أفكار بدل التدخين وعادة جديدة تتابعها يومياً، ووضع أسود. فيه زر للرغبة الطارئة مع تمرين تنفس، وقسم محادثة صغير مع رفيق ذكاء اصطناعي بلهجة سورية للتشجيع والنقاش.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,6 +55,21 @@
     --soft: #0e2926;
     color-scheme: dark;
   }
+  /* الوضع الأسود: شاشة سوداء كاملة، بيختاره المستخدم من التطبيق */
+  :root[data-nafas="black"] {
+    --bg: #000000;
+    --card: #0c100f;
+    --line: #1d2623;
+    --fg: #f1f5f4;
+    --muted: #93a8a3;
+    --accent: #2dd4bf;
+    --on-accent: #031a17;
+    --fire: #f59e0b;
+    --on-fire: #241500;
+    --danger: #f87171;
+    --soft: #121917;
+    color-scheme: dark;
+  }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -76,11 +91,17 @@
   .sub { color: var(--muted); margin: 0 0 12px; }
   .opt { font-weight: 400; color: var(--muted); font-size: 14px; }
 
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+  header .tools { display: flex; gap: 8px; }
+  header h1, header h2 { margin: 0; }
   .icon-btn {
     background: var(--card); border: 1px solid var(--line); color: var(--fg);
-    width: 44px; height: 44px; border-radius: 12px; font-size: 14px; font-weight: 700;
+    width: 44px; height: 44px; border-radius: 12px; font-size: 16px; font-weight: 700;
     font-family: inherit; cursor: pointer;
+  }
+  .link-btn {
+    background: none; border: 0; color: var(--accent); font-family: inherit; font-size: 16px;
+    font-weight: 700; padding: 10px 4px; cursor: pointer; min-height: 44px;
   }
 
   label { display: block; margin: 14px 0; font-weight: 700; }
@@ -125,6 +146,11 @@
   .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   .btn.craving { background: var(--fire); color: var(--on-fire); border-color: var(--fire); font-size: 19px; padding: 16px; }
   .btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+  .row .btn { margin: 0; padding: 12px 8px; font-size: 16px; }
+
+  .sweet { border-color: var(--accent); }
+  .sweet-text { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
 
   .milestones { list-style: none; padding: 0; margin: 0; }
   .milestones li { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: baseline; }
@@ -136,9 +162,29 @@
   .milestones .todo { color: var(--muted); }
 
   .cheer { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 800; text-align: center; }
-  .quote { text-align: center; color: var(--muted); }
   .help p { margin: 0; color: var(--muted); }
   .err { color: var(--danger); font-weight: 700; margin: 8px 0; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .tab {
+    padding: 10px 14px; min-height: 44px; border-radius: 99px; border: 1px solid var(--line);
+    background: var(--card); color: var(--fg); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .tab[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .ideas { list-style: none; margin: 0; padding: 0; }
+  .ideas li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 8px 0; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+  .ideas .it { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+  .ideas .pick { flex: none; padding: 8px 12px; min-height: 40px; border-radius: 10px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .ideas .pick[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+  .chat-log { display: flex; flex-direction: column; gap: 10px; min-height: 260px; max-height: 52vh; overflow-y: auto; padding: 4px 2px; }
+  .msg { max-width: 88%; padding: 10px 12px; border-radius: 14px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .msg.me { align-self: flex-start; background: var(--accent); color: var(--on-accent); }
+  .msg.bot { align-self: flex-end; background: var(--card); border: 1px solid var(--line); }
+  .msg.bad { align-self: center; color: var(--danger); background: transparent; border: 1px dashed var(--danger); font-size: 14px; }
+  .chat-in { display: flex; gap: 8px; margin-top: 12px; }
+  .chat-in input { margin: 0; flex: 1; min-width: 0; }
+  .chat-in .btn { width: auto; margin: 0; padding: 0 18px; flex: none; }
 
   .craving-screen { text-align: center; }
   .stake { font-weight: 700; margin: 0 0 4px; }
@@ -217,7 +263,10 @@
   <main id="home" hidden>
     <header>
       <h1>نَفَس</h1>
-      <button class="icon-btn" id="settingsBtn" type="button" aria-label="الإعدادات">⋯</button>
+      <div class="tools">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="الوضع الأسود" aria-pressed="false">◐</button>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="الإعدادات">⋯</button>
+      </div>
     </header>
 
     <div class="card cheer" id="cheer" hidden></div>
@@ -236,6 +285,25 @@
     </div>
 
     <button class="btn craving" id="cravingBtn" type="button">عندي رغبة بالتدخين هلق</button>
+
+    <div class="row">
+      <button class="btn" id="openChat" type="button">احكي مع نَفَس</button>
+      <button class="btn" id="openIdeas" type="button">بدل التدخين</button>
+    </div>
+
+    <div class="card sweet">
+      <div class="label">كلمة حلوة إلك</div>
+      <p class="sweet-text" id="sweetText"></p>
+      <button class="link-btn" id="sweetBtn" type="button">كلمة تانية</button>
+    </div>
+
+    <div class="card" id="habitCard" hidden>
+      <div class="label">عادتي الجديدة</div>
+      <p class="why-text" id="habitName"></p>
+      <p class="bar-text" id="habitStreak"></p>
+      <button class="btn primary" id="habitDone" type="button">عملتها اليوم</button>
+      <button class="link-btn" id="habitRemove" type="button">شيل العادة</button>
+    </div>
 
     <div class="grid">
       <div class="card"><div class="num" id="saved">0</div><div class="label">وفّرت</div></div>
@@ -269,8 +337,6 @@
       <p>إنك تطلب مساعدة قوة مش ضعف. احكي مع طبيب أو صيدلاني، في طرق وبدائل بتخفف الأعراض وبتزيد فرصة نجاحك.</p>
     </div>
 
-    <div class="card quote" id="quote"></div>
-
     <button class="btn danger" id="slipBtn" type="button">دخّنت (ابدأ من جديد)</button>
   </main>
 
@@ -294,14 +360,44 @@
     <div class="card">
       <h3>جرّب هالأشياء</h3>
       <ul class="tips">
-        <li>اشرب كاسة ماء ببطء</li>
+        <li>اشرب كاسة ماي ببطء</li>
         <li>امشي شوي أو غيّر المكان</li>
         <li>افرك سنانك أو امضغ علكة</li>
         <li>اتصل بصديق أو احكي مع حدا</li>
       </ul>
     </div>
     <button class="btn primary" id="resistBtn" type="button">قاومتها</button>
-    <button class="btn" id="backBtn" type="button">رجوع</button>
+    <div class="row">
+      <button class="btn" id="cravingChat" type="button">احكي مع نَفَس</button>
+      <button class="btn" id="backBtn" type="button">رجوع</button>
+    </div>
+  </section>
+
+  <!-- المحادثة -->
+  <section id="chat" hidden>
+    <header>
+      <h2>احكي مع نَفَس</h2>
+      <button class="link-btn" id="chatBack" type="button">رجوع</button>
+    </header>
+    <p class="sub" id="chatNote">رفيقك بهالرحلة، بيشجعك وبيناقشك. هو ذكاء اصطناعي مش طبيب.</p>
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+    <div class="chat-in">
+      <input type="text" id="chatInput" placeholder="اكتب هون..." autocomplete="off" aria-label="رسالتك">
+      <button class="btn primary" id="chatSend" type="button">ابعت</button>
+      <button class="btn" id="chatStop" type="button" hidden>وقّف</button>
+    </div>
+    <button class="link-btn" id="chatClear" type="button">امسح المحادثة</button>
+  </section>
+
+  <!-- بدل التدخين -->
+  <section id="ideas" hidden>
+    <header>
+      <h2>بدل التدخين</h2>
+      <button class="link-btn" id="ideasBack" type="button">رجوع</button>
+    </header>
+    <p class="sub">لما تجيك الرغبة، اعمل شي من هدول. وجرّب تعتمد عادة جديدة نافعة بتكبر معك.</p>
+    <div class="tabs" id="ideaTabs"></div>
+    <ul class="ideas" id="ideaList"></ul>
   </section>
 
   <!-- الإعدادات -->
@@ -316,6 +412,7 @@
     <label for="goalPriceInput">سعر المكافأة
       <input type="number" id="goalPriceInput" min="0" step="1" inputmode="decimal" placeholder="0">
     </label>
+    <button class="btn" id="themeBtn2" type="button" aria-pressed="false">الوضع الأسود: طافي</button>
     <button class="btn primary" id="saveSettings" type="button">حفظ</button>
     <button class="btn" id="closeSettings" type="button">رجوع</button>
     <button class="btn danger" id="resetAll" type="button">مسح كل شي</button>
@@ -332,8 +429,10 @@
 </div>
 
 <script>
-  // نَفَس: كل البيانات بتنحفظ على جهازك بس.
+  // نَفَس: بياناتك بتنحفظ على جهازك بس. المحادثة بتروح لـ Claude بس لما تبعت رسالة.
   var KEY = "nafas_data_v1";
+  var CHAT_KEY = "nafas_chat_v1";
+  var THEME_KEY = "nafas_theme_v1";
   var MIN_PER_CIGARETTE = 11;
   var DAY = 1440;
 
@@ -350,17 +449,59 @@
     { mins: 365 * DAY, label: "سنة", text: "خطر أمراض القلب نزل للنص تقريباً" }
   ];
 
-  var QUOTES = [
-    "كل ساعة بدون تدخين هي انتصار.",
-    "أنت أقوى من السيجارة.",
-    "الرغبة بتمرّ، وإنت بتضل.",
-    "كل يوم جديد هو فرصة جديدة.",
-    "صحتك وعيلتك بيستاهلوا.",
-    "ما تتخلى هلق، قطعت شوط كبير.",
-    "كل مرة بتقول لا، العادة بتضعف."
+  // كلام حلو بالسوري
+  var SWEET = [
+    "يا بطل، والله فخور فيك. كل ساعة بتمرّ بدون سيجارة هي انتصار إلك.",
+    "إنت أقوى من ما بتتصوّر. الرغبة بتروح وإنت بتضل واقف.",
+    "يعطيك العافية على هالإصرار، رئتينك عم يشكروك كل يوم.",
+    "ما حدا قدّك، عن جد. عم تعمل شي كتير صعب وعم تنجح فيه.",
+    "كل يوم بتصير نسخة أحسن من حالك، وهاد شي كبير.",
+    "لا تستخف بنفسك، اللي عم تعمله مو سهل أبداً. كمّل يا غالي.",
+    "صحتك أغلى من أي سيجارة، وإنت عم تثبت هالشي كل يوم.",
+    "شو هالعزيمة! الله يقويك ويعطيك الصبر.",
+    "إيمانك بحالك هو أقوى دوا. كمّل وأنا معك.",
+    "خطوة خطوة ويوم ورا يوم وبتوصل. وأنا متأكد منك.",
+    "اللي بيقدر يقول لا هلق، بيقدر يقولها بكرا كمان. إنت هيك.",
+    "عيلتك وأصحابك لو بيشوفوك هلق كان رح يفتخروا فيك كتير."
   ];
 
+  var IDEAS = {
+    quick: { title: "هلق (5 دقايق)", items: [
+      "اشرب كاسة ماي ببطء، وخلّيها دقيقتين",
+      "تنفّس عميق: شهيق 4 ثواني وزفير 4 ثواني، 10 مرات",
+      "امضغ علكة، أو بزر، أو قطعة جزر أو خيار",
+      "حرّك مسبحة أو كرة ضغط بإيدك",
+      "افرك سنانك، الطعم الجديد بيطفي الرغبة",
+      "اعمل كاسة شاي أو نعنع واقعد بدون موبايل",
+      "غيّر مكانك: اطلع عالبلكون أو افتح الشباك"
+    ] },
+    move: { title: "حرّك جسمك", items: [
+      "امشي 10 دقايق بالحي",
+      "10 تمارين ضغط أو سكوات",
+      "تمدّد 5 دقايق وفرد ضهرك",
+      "اطلع الدرج بدل المصعد أو اركض شوي",
+      "رتّب غرفتك أو نظّف شي بالبيت، الجسم بيتشغل والرغبة بتروح"
+    ] },
+    people: { title: "مع الناس", items: [
+      "اتصل بصاحبك أو حدا من أهلك وسولف شوي",
+      "ابعت رسالة حلوة لحدا بتحبه",
+      "احكي مع نَفَس بقسم المحادثة",
+      "احكي لحدا قريب إنك عم تقلع، بيشجعك وبيسندك"
+    ] },
+    habit: { title: "عادة جديدة", items: [
+      "اقرا 10 صفحات من كتاب كل يوم",
+      "اتعلّم لغة جديدة 10 دقايق باليوم",
+      "اكتب يومياتك 5 دقايق قبل النوم",
+      "اشرب 8 كاسات ماي باليوم",
+      "امشي 20 دقيقة كل يوم",
+      "اتعلّم مهارة جديدة: رسم، غيتار، أو برمجة",
+      "حط المصاري اللي بتوفرها بحصّالة كل يوم",
+      "نام وقوم بنفس الوقت كل يوم"
+    ] }
+  };
+
   function $(id) { return document.getElementById(id); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; }
@@ -371,9 +512,10 @@
 
   var data = load();
   var tick = null, craveInterval = null, breathInterval = null, breathStart = null, cheerTimer = null;
+  var SCREENS = ["setup", "home", "craving", "settings", "chat", "ideas"];
 
   function show(id) {
-    ["setup", "home", "craving", "settings"].forEach(function (s) { $(s).hidden = (s !== id); });
+    SCREENS.forEach(function (s) { $(s).hidden = (s !== id); });
     window.scrollTo(0, 0);
   }
 
@@ -390,21 +532,44 @@
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(cheerTimer);
-    cheerTimer = setTimeout(function () { el.hidden = true; }, 7000);
+    cheerTimer = setTimeout(function () { el.hidden = true; }, 9000);
   }
 
+  /* ---------- الوضع الأسود ---------- */
+  var black = false;
+  try { black = localStorage.getItem(THEME_KEY) === "black"; } catch (e) { black = false; }
+
+  function applyTheme() {
+    if (black) { document.documentElement.setAttribute("data-nafas", "black"); }
+    else { document.documentElement.removeAttribute("data-nafas"); }
+    $("themeBtn").setAttribute("aria-pressed", black ? "true" : "false");
+    $("themeBtn2").setAttribute("aria-pressed", black ? "true" : "false");
+    $("themeBtn2").textContent = "الوضع الأسود: " + (black ? "شغّال" : "طافي");
+  }
+  function toggleTheme() {
+    black = !black;
+    try { localStorage.setItem(THEME_KEY, black ? "black" : "auto"); } catch (e) { /* تجاهل */ }
+    applyTheme();
+  }
+  $("themeBtn").onclick = toggleTheme;
+  $("themeBtn2").onclick = toggleTheme;
+
+  /* ---------- أدوات ---------- */
   function toLocalInput(d) {
     var p = function (n) { return String(n).padStart(2, "0"); };
     return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
   }
+  function dayKey(d) {
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
 
   function minutesSince(ts) { return Math.max(0, Math.floor((Date.now() - ts) / 60000)); }
 
-  // يحوّل دقائق لنص بسيط: "3 أيام و5 ساعات"
   function fmt(mins) {
     mins = Math.max(0, Math.round(mins));
     if (mins < 60) return mins + " دقيقة";
-    if (mins < DAY) { var h = Math.floor(mins / 60); return h + " ساعة"; }
+    if (mins < DAY) { return Math.floor(mins / 60) + " ساعة"; }
     var d = Math.floor(mins / DAY);
     var hh = Math.floor((mins % DAY) / 60);
     return d + " يوم" + (hh > 0 && d < 10 ? " و" + hh + " ساعة" : "");
@@ -416,6 +581,121 @@
     pct = Math.max(0, Math.min(100, pct));
     $(fillId).style.width = pct + "%";
     $(barId).setAttribute("aria-valuenow", String(Math.round(pct)));
+  }
+
+  /* ---------- العادة الجديدة ---------- */
+  function habitStreak() {
+    var set = {};
+    ((data.habit && data.habit.days) || []).forEach(function (k) { set[k] = 1; });
+    var d = new Date();
+    var n = 0;
+    if (!set[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (set[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+
+  function renderHabit() {
+    var card = $("habitCard");
+    if (!data.habit || !data.habit.name) { card.hidden = true; return; }
+    card.hidden = false;
+    $("habitName").textContent = data.habit.name;
+    var doneToday = (data.habit.days || []).indexOf(dayKey(new Date())) !== -1;
+    var s = habitStreak();
+    $("habitStreak").textContent = s > 0 ? s + " يوم ورا بعض. كمّل!" : "ابدأ اليوم، أول يوم هو الأهم.";
+    $("habitDone").textContent = doneToday ? "عملتها اليوم، برافو (دوس للتراجع)" : "عملتها اليوم";
+  }
+
+  $("habitDone").onclick = function () {
+    if (!data.habit) return;
+    var key = dayKey(new Date());
+    var days = data.habit.days || [];
+    var i = days.indexOf(key);
+    if (i === -1) {
+      days.push(key);
+      if (days.length > 400) days = days.slice(-400);
+      data.habit.days = days;
+      cheer("برافو! " + pick(SWEET));
+    } else {
+      days.splice(i, 1);
+      data.habit.days = days;
+    }
+    save();
+    renderHabit();
+  };
+  $("habitRemove").onclick = function () {
+    ask("بدك تشيل هالعادة؟", function () {
+      data.habit = null;
+      save();
+      renderHabit();
+    });
+  };
+
+  /* ---------- الأفكار ---------- */
+  var ideaTab = "quick";
+
+  function renderIdeas() {
+    var tabs = $("ideaTabs");
+    tabs.textContent = "";
+    Object.keys(IDEAS).forEach(function (k) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tab";
+      b.textContent = IDEAS[k].title;
+      b.setAttribute("aria-pressed", k === ideaTab ? "true" : "false");
+      b.onclick = function () { ideaTab = k; renderIdeas(); };
+      tabs.appendChild(b);
+    });
+
+    var list = $("ideaList");
+    list.textContent = "";
+    IDEAS[ideaTab].items.forEach(function (text) {
+      var li = document.createElement("li");
+      var span = document.createElement("span");
+      span.className = "it";
+      span.textContent = text;
+      li.appendChild(span);
+      if (ideaTab === "habit") {
+        var chosen = data && data.habit && data.habit.name === text;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pick";
+        btn.textContent = chosen ? "عادتي ✓" : "اعتمدها";
+        btn.setAttribute("aria-pressed", chosen ? "true" : "false");
+        btn.onclick = function () {
+          data.habit = { name: text, days: (chosen && data.habit.days) || [] };
+          save();
+          renderIdeas();
+          cheer("حلو! هاي صارت عادتك الجديدة. بتلاقيها بالصفحة الرئيسية.");
+        };
+        li.appendChild(btn);
+      }
+      list.appendChild(li);
+    });
+  }
+
+  /* ---------- الرئيسية ---------- */
+  function setSweet() {
+    var cur = $("sweetText").textContent;
+    var s = pick(SWEET);
+    var tries = 0;
+    while (s === cur && tries < 5) { s = pick(SWEET); tries++; }
+    $("sweetText").textContent = s;
+  }
+  $("sweetBtn").onclick = setSweet;
+
+  function checkMilestones() {
+    var mins = minutesSince(data.quitTs), n = 0, i;
+    for (i = 0; i < MILESTONES.length; i++) { if (mins >= MILESTONES[i].mins) n++; }
+    if (data.msSeen == null) { data.msSeen = n; save(); return; }
+    if (n > data.msSeen) {
+      var ms = MILESTONES[n - 1];
+      data.msSeen = n;
+      save();
+      cheer("مبروك! وصلت لإنجاز " + ms.label + ". " + pick(SWEET));
+    } else if (n < data.msSeen) {
+      data.msSeen = n;
+      save();
+    }
   }
 
   function render() {
@@ -430,7 +710,6 @@
     $("timer").textContent = days + " يوم";
     $("timerSub").textContent = hours + " ساعة · " + (mins % 60) + " دقيقة";
 
-    // الإنجاز الجاي
     var prev = 0, next = null, i;
     for (i = 0; i < MILESTONES.length; i++) {
       if (mins >= MILESTONES[i].mins) { prev = MILESTONES[i].mins; } else { next = MILESTONES[i]; break; }
@@ -450,7 +729,6 @@
     $("resisted").textContent = data.resisted || 0;
     $("lifeGained").textContent = fmt(avoided * MIN_PER_CIGARETTE);
 
-    // المكافأة
     var goalPrice = Number(data.goalPrice) || 0;
     if (data.goalName && goalPrice > 0) {
       $("goalCard").hidden = false;
@@ -475,16 +753,21 @@
       return '<li class="' + (done ? "done" : "todo") + '"><span class="tick">' + (done ? "✓" : "·") + '</span><span class="txt"><b>' + ms.label + ":</b> " + ms.text + '</span>' +
         (done ? "" : '<span class="when">بعد ' + fmt(ms.mins - mins) + "</span>") + "</li>";
     }).join("");
+
+    renderHabit();
   }
+
+  function onTick() { checkMilestones(); render(); }
 
   function goHome() {
     show("home");
-    $("quote").textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+    if (!$("sweetText").textContent) setSweet();
     clearInterval(tick);
-    render();
-    tick = setInterval(render, 30000);
+    onTick();
+    tick = setInterval(onTick, 30000);
   }
 
+  /* ---------- الإعداد ---------- */
   function initSetup() {
     $("quitDate").value = toLocalInput(new Date());
     $("setupErr").hidden = true;
@@ -520,12 +803,13 @@
       why: why, perDay: perDay, packPrice: packPrice, packSize: packSize,
       currency: $("currency").value.trim() || "$",
       quitTs: quitTs, bestMins: 0, resisted: 0,
-      goalName: goalName, goalPrice: goalPrice
+      goalName: goalName, goalPrice: goalPrice, habit: null
     };
     save();
     goHome();
   };
 
+  /* ---------- الرغبة ---------- */
   function startCraving() {
     show("craving");
     $("whyText").textContent = data.why || "صحتك وحياتك";
@@ -565,30 +849,29 @@
   }
 
   $("cravingBtn").onclick = startCraving;
-
-  $("backBtn").onclick = function () {
-    stopCraving();
-    goHome();
-  };
+  $("backBtn").onclick = function () { stopCraving(); goHome(); };
+  $("cravingChat").onclick = function () { stopCraving(); openChat(); };
 
   $("resistBtn").onclick = function () {
     stopCraving();
     data.resisted = (data.resisted || 0) + 1;
     save();
     goHome();
-    cheer("برافو! هاي المرة رقم " + data.resisted + " اللي بتقاوم فيها. كل مرة بتصير أسهل.");
+    cheer("برافو يا بطل! هاي المرة رقم " + data.resisted + " اللي بتقاوم فيها. " + pick(SWEET));
   };
 
   $("slipBtn").onclick = function () {
     ask("ولا يهمك، الكل بيتعثر. بدك تبدأ العدّاد من جديد؟", function () {
       data.bestMins = Math.max(data.bestMins || 0, minutesSince(data.quitTs));
       data.quitTs = Date.now();
+      data.msSeen = 0;
       save();
       render();
       cheer("بداية جديدة. اللي صار صار، والمهم إنك كملت.");
     });
   };
 
+  /* ---------- الإعدادات ---------- */
   $("settingsBtn").onclick = function () {
     $("whyInput").value = data.why || "";
     $("goalNameInput").value = data.goalName || "";
@@ -605,14 +888,169 @@
   };
   $("resetAll").onclick = function () {
     ask("متأكد؟ رح يتمسح كل شي.", function () {
-      try { localStorage.removeItem(KEY); } catch (e) { /* تجاهل */ }
+      try { localStorage.removeItem(KEY); localStorage.removeItem(CHAT_KEY); } catch (e) { /* تجاهل */ }
       data = null;
+      chatTurns = [];
       clearInterval(tick);
       initSetup();
       show("setup");
     });
   };
 
+  $("openIdeas").onclick = function () { renderIdeas(); show("ideas"); };
+  $("ideasBack").onclick = goHome;
+
+  /* ---------- المحادثة ---------- */
+  var sample = null;
+  var sampleChecked = false;
+  var chatTurns = [];
+  var chatBusy = false;
+  var chatCtl = null;
+
+  try { chatTurns = JSON.parse(localStorage.getItem(CHAT_KEY)) || []; } catch (e) { chatTurns = []; }
+
+  function saveChat() {
+    try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatTurns.slice(-30))); } catch (e) { /* تجاهل */ }
+  }
+
+  try {
+    if (window.claude && window.claude.use) {
+      window.claude.use("sample").then(function (s) {
+        sample = s || null;
+        sampleChecked = true;
+        updateChatState();
+      }, function () { sampleChecked = true; updateChatState(); });
+    } else {
+      sampleChecked = true;
+    }
+  } catch (e) { sampleChecked = true; }
+
+  function updateChatState() {
+    var ok = !!sample;
+    $("chatSend").disabled = !ok || chatBusy;
+    $("chatInput").disabled = !ok;
+    if (!sampleChecked) {
+      $("chatNote").textContent = "عم يتجهّز...";
+    } else if (!ok) {
+      $("chatNote").textContent = "المحادثة بتشتغل بس لما تفتح التطبيق من Claude. باقي التطبيق شغّال عادي.";
+    } else {
+      $("chatNote").textContent = "رفيقك بهالرحلة، بيشجعك وبيناقشك. هو ذكاء اصطناعي مش طبيب.";
+    }
+  }
+
+  function addBubble(kind, text) {
+    var el = document.createElement("div");
+    el.className = "msg " + kind;
+    el.textContent = text;
+    $("chatLog").appendChild(el);
+    $("chatLog").scrollTop = $("chatLog").scrollHeight;
+    return el;
+  }
+
+  function renderChat() {
+    $("chatLog").textContent = "";
+    addBubble("bot", "هلا فيك! أنا نَفَس، رفيقك بهالطريق. احكيلي شو بخاطرك، أو إذا عندك رغبة هلق قلّي وبنعديها سوا.");
+    chatTurns.forEach(function (t) { addBubble(t.role === "user" ? "me" : "bot", t.content); });
+  }
+
+  function chatRules() {
+    var mins = minutesSince(data.quitTs);
+    var cigPrice = data.packPrice / data.packSize;
+    var avoided = Math.floor(mins * data.perDay / DAY);
+    return [
+      "أنت نَفَس: رفيق ذكاء اصطناعي داخل تطبيق للإقلاع عن التدخين. إذا سألك أحد، قل إنك ذكاء اصطناعي وليس إنساناً ولا طبيباً.",
+      "احكِ دائماً باللهجة السورية العامية (مثل: هلق، شو، كتير، منيح، عم، بدك، هيك، يا غالي، يا بطل)، مكتوبة بالحروف العربية.",
+      "ردودك قصيرة: من جملتين إلى أربع جمل، دافئة وبسيطة، بدون محاضرات ولا لوم. شجّع وناقش، واسأل سؤالاً صغيراً أحياناً.",
+      "إذا طلب أفكاراً بدل التدخين أو كان عنده رغبة الآن، اقترح أشياء صغيرة وعملية (ماي، تنفس، مشي، مكالمة، علكة).",
+      "إذا عثر وأخذ سيجارة، كن لطيفاً وساعده يكمل بدل أن تلومه.",
+      "أي سؤال طبي (علاج النيكوتين، أدوية، أعراض الانسحاب): أجب بشكل عام وانصحه يسأل طبيباً أو صيدلانياً.",
+      "إذا بدا أنه في ضيق شديد أو ذكر أنه يؤذي نفسه، كن حنوناً وشجّعه على التواصل مع شخص قريب منه أو مع خدمات الطوارئ المحلية.",
+      "معلومات عن المستخدم من التطبيق: صار له " + fmt(mins) + " بدون تدخين، وسبب إقلاعه: «" + (data.why || "صحته") + "»، وقاوم الرغبة " + (data.resisted || 0) + " مرة، وما دخّنه من سجائر وفّره " + (avoided * cigPrice).toFixed(2) + " " + data.currency + ". استعمل هالمعلومات بشكل طبيعي وقليل، بدون سردها كلها."
+    ].join("\n");
+  }
+
+  function chatError(code) {
+    if (code === "not_granted") return "لازم تسمح للتطبيق يستخدم Claude عشان تشتغل المحادثة.";
+    if (code === "rate_limited") return "الطلبات كتيرة هلق. جرّب بعد شوي.";
+    if (code === "session_expired") return "لازم تسجّل دخول من جديد.";
+    if (code === "sampling_disabled") return "المحادثة مو متاحة على حسابك هلق.";
+    return "صار خطأ بالمحادثة. جرّب مرة تانية بعد شوي.";
+  }
+
+  function setBusy(b) {
+    chatBusy = b;
+    $("chatSend").hidden = b;
+    $("chatStop").hidden = !b;
+    $("chatSend").disabled = b || !sample;
+  }
+
+  function sendChat() {
+    var text = $("chatInput").value.trim();
+    if (!text || chatBusy || !sample) return;
+    $("chatInput").value = "";
+    chatTurns.push({ role: "user", content: text });
+    addBubble("me", text);
+    var bubble = addBubble("bot", "عم فكّر...");
+
+    var turns = chatTurns.slice(-16);
+    while (turns.length && turns[0].role !== "user") turns.shift();
+
+    chatCtl = new AbortController();
+    setBusy(true);
+    sample([{ role: "user", content: chatRules() }].concat(turns), {
+      cache: false,
+      signal: chatCtl.signal,
+      onText: function (u) {
+        bubble.textContent = u.text;
+        $("chatLog").scrollTop = $("chatLog").scrollHeight;
+      }
+    }).then(function (r) {
+      bubble.textContent = r.text;
+      chatTurns.push({ role: "assistant", content: r.text });
+      saveChat();
+    }, function (e) {
+      var code = e && e.code;
+      if (e && e.text) {
+        bubble.textContent = e.text;
+        chatTurns.push({ role: "assistant", content: e.text });
+        saveChat();
+      } else {
+        bubble.className = "msg bad";
+        bubble.textContent = code === "cancelled" ? "وقّفت الرد." : chatError(code);
+      }
+      if (code === "not_granted" || code === "sampling_disabled" || code === "capability_disabled") {
+        sample = null;
+        updateChatState();
+      }
+    }).then(function () {
+      setBusy(false);
+      chatCtl = null;
+      $("chatLog").scrollTop = $("chatLog").scrollHeight;
+    });
+  }
+
+  function openChat() {
+    renderChat();
+    updateChatState();
+    setBusy(false);
+    show("chat");
+  }
+
+  $("openChat").onclick = openChat;
+  $("chatBack").onclick = function () { if (chatCtl) chatCtl.abort(); goHome(); };
+  $("chatSend").onclick = sendChat;
+  $("chatStop").onclick = function () { if (chatCtl) chatCtl.abort(); };
+  $("chatInput").onkeydown = function (ev) { if (ev.key === "Enter") { ev.preventDefault(); sendChat(); } };
+  $("chatClear").onclick = function () {
+    ask("بدك تمسح المحادثة؟", function () {
+      chatTurns = [];
+      saveChat();
+      renderChat();
+    });
+  };
+
+  /* ---------- تشغيل ---------- */
+  applyTheme();
   initSetup();
   if (data && data.quitTs) { goHome(); } else { show("setup"); }
 </script>
