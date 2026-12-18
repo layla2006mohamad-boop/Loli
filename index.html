@@ -1,123 +1,621 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f766e">
-  <title>نَفَس - الإقلاع عن التدخين</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نَفَس</title>
+<meta name="claude:search" content="تطبيق عربي للإقلاع عن التدخين يحفّزك كل يوم. يعرض الوقت بدون تدخين وشريط تقدّم للإنجاز الصحي القادم، والمبلغ الموفّر مع هدف شراء تختاره، وسببك الشخصي، وعدد مرات مقاومة الرغبة. فيه زر للرغبة الطارئة مع تمرين تنفس ومؤقت. يشبه عدّادات الإقلاع عن التدخين. تصميم داكن وفاتح هادئ بألوان خضراء.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+  /* Layout: a single narrow column, one screen at a time, phone-first. */
+  :root {
+    --bg: #f1f7f5;
+    --card: #ffffff;
+    --line: #d5e6e1;
+    --fg: #10302b;
+    --muted: #54756e;
+    --accent: #0f766e;
+    --on-accent: #ffffff;
+    --fire: #c2650a;
+    --on-fire: #ffffff;
+    --danger: #b42318;
+    --soft: #dcece8;
+    --font-body: "Tajawal", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1f1d;
+      --card: #12332f;
+      --line: #1f4a43;
+      --fg: #eafaf6;
+      --muted: #9cc7bf;
+      --accent: #2dd4bf;
+      --on-accent: #05221f;
+      --fire: #f59e0b;
+      --on-fire: #2b1a00;
+      --danger: #f87171;
+      --soft: #0e2926;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1f1d;
+    --card: #12332f;
+    --line: #1f4a43;
+    --fg: #eafaf6;
+    --muted: #9cc7bf;
+    --accent: #2dd4bf;
+    --on-accent: #05221f;
+    --fire: #f59e0b;
+    --on-fire: #2b1a00;
+    --danger: #f87171;
+    --soft: #0e2926;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    padding-block: 20px 40px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .app { max-width: 480px; margin: 0 auto; min-width: 0; }
+  h1, h2, h3 { margin: 0 0 8px; text-wrap: balance; }
+  h1 { font-size: 28px; font-weight: 800; }
+  h2 { font-size: 22px; font-weight: 800; }
+  h3 { font-size: 17px; font-weight: 700; }
+  .sub { color: var(--muted); margin: 0 0 12px; }
+  .opt { font-weight: 400; color: var(--muted); font-size: 14px; }
+
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .icon-btn {
+    background: var(--card); border: 1px solid var(--line); color: var(--fg);
+    width: 44px; height: 44px; border-radius: 12px; font-size: 14px; font-weight: 700;
+    font-family: inherit; cursor: pointer;
+  }
+
+  label { display: block; margin: 14px 0; font-weight: 700; }
+  input {
+    width: 100%; margin-top: 6px; padding: 12px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--card); color: var(--fg);
+    font-size: 16px; font-family: inherit;
+  }
+  input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  fieldset { border: 0; padding: 0; margin: 18px 0 0; min-width: 0; }
+  legend { padding: 0; font-weight: 800; font-size: 18px; color: var(--accent); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 12px 0; }
+  .hero { text-align: center; padding: 24px 16px 20px; }
+  .timer { font-size: 46px; font-weight: 800; color: var(--accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .timer-sub { color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 14px; }
+  .label { color: var(--muted); font-size: 14px; }
+
+  .bar { height: 10px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: 10px 0 6px; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .6s ease; }
+  .bar.fire > i { background: var(--fire); }
+  .bar-text { font-size: 14px; color: var(--muted); margin: 0; }
+
+  .why { border-color: var(--accent); }
+  .why .label { color: var(--accent); font-weight: 700; }
+  .why-text { font-size: 20px; font-weight: 800; margin: 4px 0 0; overflow-wrap: anywhere; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  .grid .card { margin: 0; text-align: center; min-width: 0; }
+  .num { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .note { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+
+  .proj { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
+  .proj > div { flex: 1; min-width: 0; text-align: center; background: var(--soft); border-radius: 12px; padding: 10px 6px; }
+  .proj .num { font-size: 20px; }
+
+  .btn {
+    display: block; width: 100%; margin: 10px 0; padding: 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 14px; font-size: 17px; font-weight: 700;
+    font-family: inherit; background: var(--card); color: var(--fg); cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .btn.craving { background: var(--fire); color: var(--on-fire); border-color: var(--fire); font-size: 19px; padding: 16px; }
+  .btn.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+
+  .milestones { list-style: none; padding: 0; margin: 0; }
+  .milestones li { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: baseline; }
+  .milestones li:last-child { border-bottom: 0; }
+  .milestones .tick { flex: none; width: 1.4em; text-align: center; font-weight: 800; }
+  .milestones .txt { flex: 1; min-width: 0; }
+  .milestones .when { flex: none; font-size: 13px; color: var(--muted); }
+  .milestones .done .tick { color: var(--accent); }
+  .milestones .todo { color: var(--muted); }
+
+  .cheer { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 800; text-align: center; }
+  .quote { text-align: center; color: var(--muted); }
+  .help p { margin: 0; color: var(--muted); }
+  .err { color: var(--danger); font-weight: 700; margin: 8px 0; }
+
+  .craving-screen { text-align: center; }
+  .stake { font-weight: 700; margin: 0 0 4px; }
+  .breath-wrap { position: relative; height: 210px; display: flex; align-items: center; justify-content: center; margin: 8px 0; }
+  .breath {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: var(--accent); opacity: .85;
+    transition: transform 4s ease-in-out;
+  }
+  .breath.in { transform: scale(2); }
+  .breath-text { position: absolute; font-weight: 800; color: var(--on-accent); }
+  .count { font-size: 40px; font-weight: 800; color: var(--fire); font-variant-numeric: tabular-nums; }
+  .tips { text-align: right; padding-right: 22px; margin: 8px 0 0; }
+  .tips li { margin: 8px 0; }
+
+  .dlg {
+    position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.55);
+    display: flex; align-items: center; justify-content: center;
+    padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .dlg-box { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 16px; padding: 18px; width: 100%; max-width: 360px; }
+  .dlg-box p { margin: 0 0 8px; font-weight: 700; }
+
+  @media (prefers-reduced-motion: reduce) { .breath, .bar > i { transition: none; } }
+</style>
 </head>
 <body>
-  <!-- شاشة البداية: إعداد -->
-  <section id="setup" class="screen hidden">
-    <h1>أهلاً فيك 👋</h1>
-    <p class="sub">خلينا نجهّز التطبيق لإلك. هاد بياخد دقيقة.</p>
+<div class="app" dir="rtl" lang="ar">
 
-    <label>كم سيجارة كنت تدخّن باليوم؟
-      <input type="number" id="perDay" min="1" value="10" inputmode="numeric">
-    </label>
+  <!-- الإعداد -->
+  <section id="setup" hidden>
+    <h1>أهلاً فيك</h1>
+    <p class="sub">قرارك بالإقلاع هو أقوى خطوة. خلينا نجهّز التطبيق لإلك، بياخد دقيقة.</p>
 
-    <label>كم سعر علبة السجاير؟
-      <input type="number" id="packPrice" min="0" step="0.5" value="3" inputmode="decimal">
-    </label>
+    <fieldset>
+      <legend>ليش بدك تقلع؟</legend>
+      <label for="why">سببك الأهم (رح يضل قدامك دايماً)
+        <input type="text" id="why" placeholder="مثلاً: أشوف ولادي يكبروا">
+      </label>
+    </fieldset>
 
-    <label>كم سيجارة بالعلبة؟
-      <input type="number" id="packSize" min="1" value="20" inputmode="numeric">
-    </label>
+    <fieldset>
+      <legend>عادتك الحالية</legend>
+      <label for="perDay">كم سيجارة كنت تدخّن باليوم؟
+        <input type="number" id="perDay" min="1" value="10" inputmode="numeric">
+      </label>
+      <label for="packPrice">كم سعر علبة السجاير؟
+        <input type="number" id="packPrice" min="0" step="0.5" value="3" inputmode="decimal">
+      </label>
+      <label for="packSize">كم سيجارة بالعلبة؟
+        <input type="number" id="packSize" min="1" value="20" inputmode="numeric">
+      </label>
+      <label for="currency">العملة
+        <input type="text" id="currency" value="$">
+      </label>
+      <label for="quitDate">متى بلّشت الإقلاع؟
+        <input type="datetime-local" id="quitDate">
+      </label>
+    </fieldset>
 
-    <label>اسم العملة
-      <input type="text" id="currency" value="$">
-    </label>
+    <fieldset>
+      <legend>مكافأتك <span class="opt">(اختياري)</span></legend>
+      <label for="goalName">شو بدك تشتري بالمصاري اللي رح توفرها؟
+        <input type="text" id="goalName" placeholder="مثلاً: موبايل جديد">
+      </label>
+      <label for="goalPrice">كم سعره؟
+        <input type="number" id="goalPrice" min="0" step="1" inputmode="decimal" placeholder="0">
+      </label>
+    </fieldset>
 
-    <label>متى بلّشت الإقلاع؟
-      <input type="datetime-local" id="quitDate">
-    </label>
-
-    <button class="btn primary" id="startBtn">يلا نبلّش 💪</button>
+    <p class="err" id="setupErr" hidden></p>
+    <button class="btn primary" id="startBtn" type="button">يلا نبلّش</button>
   </section>
 
-  <!-- الشاشة الرئيسية -->
-  <main id="home" class="screen hidden">
+  <!-- الرئيسية -->
+  <main id="home" hidden>
     <header>
-      <h1>نَفَس 🌿</h1>
-      <button class="icon-btn" id="settingsBtn" aria-label="الإعدادات">⚙️</button>
+      <h1>نَفَس</h1>
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="الإعدادات">⋯</button>
     </header>
 
-    <div class="card big">
+    <div class="card cheer" id="cheer" hidden></div>
+
+    <div class="card hero">
       <div class="label">صرلك بدون تدخين</div>
       <div class="timer" id="timer">0 يوم</div>
       <div class="timer-sub" id="timerSub">0 ساعة · 0 دقيقة</div>
+      <div class="bar" role="progressbar" aria-label="التقدّم للإنجاز الجاي" aria-valuemin="0" aria-valuemax="100" id="nextBar"><i id="nextFill"></i></div>
+      <p class="bar-text" id="nextText"></p>
     </div>
 
+    <div class="card why">
+      <div class="label">ليش بدك تقلع</div>
+      <p class="why-text" id="reasonText"></p>
+    </div>
+
+    <button class="btn craving" id="cravingBtn" type="button">عندي رغبة بالتدخين هلق</button>
+
     <div class="grid">
-      <div class="card">
-        <div class="num" id="saved">0</div>
-        <div class="label">وفّرت</div>
-      </div>
-      <div class="card">
-        <div class="num" id="avoided">0</div>
-        <div class="label">سيجارة ما دخنتها</div>
-      </div>
-      <div class="card">
-        <div class="num" id="lifeGained">0</div>
-        <div class="label">دقيقة حياة مكسوبة*</div>
-      </div>
-      <div class="card">
-        <div class="num" id="streakBest">0</div>
-        <div class="label">أطول مدة (أيام)</div>
-      </div>
+      <div class="card"><div class="num" id="saved">0</div><div class="label">وفّرت</div></div>
+      <div class="card"><div class="num" id="avoided">0</div><div class="label">سيجارة ما دخنتها</div></div>
+      <div class="card"><div class="num" id="resisted">0</div><div class="label">مرة قاومت الرغبة</div></div>
+      <div class="card"><div class="num" id="lifeGained">0</div><div class="label">حياة مكسوبة*</div></div>
     </div>
     <p class="note">* تقدير تقريبي: حوالي 11 دقيقة لكل سيجارة.</p>
 
-    <button class="btn craving" id="cravingBtn">🔥 عندي رغبة بالتدخين هلق</button>
-    <button class="btn danger" id="slipBtn">دخّنت (ابدأ من جديد)</button>
+    <div class="card" id="goalCard" hidden>
+      <h3 id="goalTitle"></h3>
+      <div class="bar fire" role="progressbar" aria-label="التقدّم للمكافأة" aria-valuemin="0" aria-valuemax="100" id="goalBar"><i id="goalFill"></i></div>
+      <p class="bar-text" id="goalText"></p>
+    </div>
 
     <div class="card">
-      <h2>إنجازاتك الصحية</h2>
+      <h3>لو كملت هيك</h3>
+      <div class="proj">
+        <div><div class="num" id="projMonth">0</div><div class="label">بعد شهر</div></div>
+        <div><div class="num" id="projYear">0</div><div class="label">بعد سنة</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>إنجازاتك الصحية</h3>
       <ul id="milestones" class="milestones"></ul>
     </div>
 
+    <div class="card help">
+      <h3>إذا كانت صعبة عليك</h3>
+      <p>إنك تطلب مساعدة قوة مش ضعف. احكي مع طبيب أو صيدلاني، في طرق وبدائل بتخفف الأعراض وبتزيد فرصة نجاحك.</p>
+    </div>
+
     <div class="card quote" id="quote"></div>
+
+    <button class="btn danger" id="slipBtn" type="button">دخّنت (ابدأ من جديد)</button>
   </main>
 
-  <!-- شاشة الرغبة -->
-  <section id="craving" class="screen hidden craving-screen">
-    <h2>خليك قوي، الرغبة بتروح 💚</h2>
-    <p class="sub">الرغبة بتستمر غالباً 3 إلى 5 دقائق بس.</p>
+  <!-- الرغبة -->
+  <section id="craving" class="craving-screen" hidden>
+    <h2>خليك قوي، الرغبة بتروح</h2>
+    <p class="sub">غالباً بتستمر 3 إلى 5 دقائق بس، وبعدها بتخف لحالها.</p>
+
+    <div class="card why">
+      <div class="label">تذكّر ليش بدأت</div>
+      <p class="why-text" id="whyText"></p>
+    </div>
+    <p class="stake" id="stake"></p>
 
     <div class="breath-wrap">
       <div class="breath" id="breath"></div>
       <div class="breath-text" id="breathText">جاهز؟</div>
     </div>
-
     <div class="count" id="cravingTimer">05:00</div>
 
     <div class="card">
-      <h3>جرّب هالأشياء:</h3>
+      <h3>جرّب هالأشياء</h3>
       <ul class="tips">
-        <li>اشرب كاسة ماء ببطء 💧</li>
-        <li>امشي شوي أو غيّر المكان 🚶</li>
-        <li>افرك سنانك أو امضغ علكة 🍬</li>
-        <li>اتصل بصديق أو احكي مع حدا 📞</li>
-        <li>تذكّر ليش بدأت: <b id="whyText"></b></li>
+        <li>اشرب كاسة ماء ببطء</li>
+        <li>امشي شوي أو غيّر المكان</li>
+        <li>افرك سنانك أو امضغ علكة</li>
+        <li>اتصل بصديق أو احكي مع حدا</li>
       </ul>
     </div>
-
-    <button class="btn primary" id="backBtn">عدّت الرغبة ✅</button>
+    <button class="btn primary" id="resistBtn" type="button">قاومتها</button>
+    <button class="btn" id="backBtn" type="button">رجوع</button>
   </section>
 
   <!-- الإعدادات -->
-  <section id="settings" class="screen hidden">
+  <section id="settings" hidden>
     <h2>الإعدادات</h2>
-    <label>ليش بدك تقلع؟ (رح نذكّرك فيه)
-      <input type="text" id="whyInput" placeholder="مثلاً: عشان صحتي وعيلتي">
+    <label for="whyInput">ليش بدك تقلع؟
+      <input type="text" id="whyInput" placeholder="مثلاً: أشوف ولادي يكبروا">
     </label>
-    <button class="btn primary" id="saveSettings">حفظ</button>
-    <button class="btn" id="closeSettings">رجوع</button>
-    <button class="btn danger" id="resetAll">مسح كل شي</button>
+    <label for="goalNameInput">مكافأتك <span class="opt">(اختياري)</span>
+      <input type="text" id="goalNameInput" placeholder="مثلاً: موبايل جديد">
+    </label>
+    <label for="goalPriceInput">سعر المكافأة
+      <input type="number" id="goalPriceInput" min="0" step="1" inputmode="decimal" placeholder="0">
+    </label>
+    <button class="btn primary" id="saveSettings" type="button">حفظ</button>
+    <button class="btn" id="closeSettings" type="button">رجوع</button>
+    <button class="btn danger" id="resetAll" type="button">مسح كل شي</button>
   </section>
 
-  <script src="app.js"></script>
+  <!-- نافذة التأكيد -->
+  <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgMsg">
+    <div class="dlg-box">
+      <p id="dlgMsg"></p>
+      <button class="btn primary" id="dlgYes" type="button">إي، تمام</button>
+      <button class="btn" id="dlgNo" type="button">لا، رجوع</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // نَفَس: كل البيانات بتنحفظ على جهازك بس.
+  var KEY = "nafas_data_v1";
+  var MIN_PER_CIGARETTE = 11;
+  var DAY = 1440;
+
+  var MILESTONES = [
+    { mins: 20, label: "20 دقيقة", text: "ضغط الدم ونبض القلب رجعوا طبيعيين" },
+    { mins: 8 * 60, label: "8 ساعات", text: "مستوى أول أكسيد الكربون بالدم نزل للنص" },
+    { mins: DAY, label: "يوم", text: "بدأ خطر النوبة القلبية يقل" },
+    { mins: 2 * DAY, label: "يومين", text: "رجع الشم والتذوق أحسن" },
+    { mins: 3 * DAY, label: "3 أيام", text: "التنفس صار أسهل والطاقة أكتر" },
+    { mins: 7 * DAY, label: "أسبوع", text: "أصعب أيام الانسحاب صارت وراك، وبتبدأ تخف" },
+    { mins: 14 * DAY, label: "أسبوعين", text: "الدورة الدموية تحسّنت" },
+    { mins: 30 * DAY, label: "شهر", text: "السعال وضيق النفس قلّوا" },
+    { mins: 90 * DAY, label: "3 شهور", text: "وظائف الرئة تحسّنت بشكل واضح" },
+    { mins: 365 * DAY, label: "سنة", text: "خطر أمراض القلب نزل للنص تقريباً" }
+  ];
+
+  var QUOTES = [
+    "كل ساعة بدون تدخين هي انتصار.",
+    "أنت أقوى من السيجارة.",
+    "الرغبة بتمرّ، وإنت بتضل.",
+    "كل يوم جديد هو فرصة جديدة.",
+    "صحتك وعيلتك بيستاهلوا.",
+    "ما تتخلى هلق، قطعت شوط كبير.",
+    "كل مرة بتقول لا، العادة بتضعف."
+  ];
+
+  function $(id) { return document.getElementById(id); }
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* بدون تخزين، التطبيق بيشتغل لحد ما تسكّر الصفحة */ }
+  }
+
+  var data = load();
+  var tick = null, craveInterval = null, breathInterval = null, breathStart = null, cheerTimer = null;
+
+  function show(id) {
+    ["setup", "home", "craving", "settings"].forEach(function (s) { $(s).hidden = (s !== id); });
+    window.scrollTo(0, 0);
+  }
+
+  function ask(msg, onYes) {
+    $("dlgMsg").textContent = msg;
+    $("dlg").hidden = false;
+    $("dlgYes").onclick = function () { $("dlg").hidden = true; onYes(); };
+    $("dlgNo").onclick = function () { $("dlg").hidden = true; };
+    $("dlgNo").focus();
+  }
+
+  function cheer(msg) {
+    var el = $("cheer");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(cheerTimer);
+    cheerTimer = setTimeout(function () { el.hidden = true; }, 7000);
+  }
+
+  function toLocalInput(d) {
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function minutesSince(ts) { return Math.max(0, Math.floor((Date.now() - ts) / 60000)); }
+
+  // يحوّل دقائق لنص بسيط: "3 أيام و5 ساعات"
+  function fmt(mins) {
+    mins = Math.max(0, Math.round(mins));
+    if (mins < 60) return mins + " دقيقة";
+    if (mins < DAY) { var h = Math.floor(mins / 60); return h + " ساعة"; }
+    var d = Math.floor(mins / DAY);
+    var hh = Math.floor((mins % DAY) / 60);
+    return d + " يوم" + (hh > 0 && d < 10 ? " و" + hh + " ساعة" : "");
+  }
+
+  function money(n) { return n.toFixed(2) + " " + data.currency; }
+
+  function setBar(barId, fillId, pct) {
+    pct = Math.max(0, Math.min(100, pct));
+    $(fillId).style.width = pct + "%";
+    $(barId).setAttribute("aria-valuenow", String(Math.round(pct)));
+  }
+
+  function render() {
+    var mins = minutesSince(data.quitTs);
+    var cigPrice = data.packPrice / data.packSize;
+    var avoided = Math.floor(mins * data.perDay / DAY);
+    var saved = avoided * cigPrice;
+    var dailySave = data.perDay * cigPrice;
+
+    var days = Math.floor(mins / DAY);
+    var hours = Math.floor((mins % DAY) / 60);
+    $("timer").textContent = days + " يوم";
+    $("timerSub").textContent = hours + " ساعة · " + (mins % 60) + " دقيقة";
+
+    // الإنجاز الجاي
+    var prev = 0, next = null, i;
+    for (i = 0; i < MILESTONES.length; i++) {
+      if (mins >= MILESTONES[i].mins) { prev = MILESTONES[i].mins; } else { next = MILESTONES[i]; break; }
+    }
+    if (next) {
+      setBar("nextBar", "nextFill", (mins - prev) / (next.mins - prev) * 100);
+      $("nextText").textContent = "الإنجاز الجاي: " + next.label + " · باقي " + fmt(next.mins - mins);
+    } else {
+      setBar("nextBar", "nextFill", 100);
+      $("nextText").textContent = "وصلت لكل الإنجازات. أنت بطل!";
+    }
+
+    $("reasonText").textContent = data.why || "صحتك وحياتك";
+
+    $("avoided").textContent = avoided;
+    $("saved").textContent = money(saved);
+    $("resisted").textContent = data.resisted || 0;
+    $("lifeGained").textContent = fmt(avoided * MIN_PER_CIGARETTE);
+
+    // المكافأة
+    var goalPrice = Number(data.goalPrice) || 0;
+    if (data.goalName && goalPrice > 0) {
+      $("goalCard").hidden = false;
+      $("goalTitle").textContent = "مكافأتك: " + data.goalName;
+      setBar("goalBar", "goalFill", saved / goalPrice * 100);
+      if (saved >= goalPrice) {
+        $("goalText").textContent = "وصلت! فيك تشتري " + data.goalName + " من مصاري التوفير.";
+      } else {
+        var left = goalPrice - saved;
+        var eta = dailySave > 0 ? " · حوالي " + fmt(left / dailySave * DAY) : "";
+        $("goalText").textContent = "وفّرت " + money(saved) + " من " + money(goalPrice) + " · باقي " + money(left) + eta;
+      }
+    } else {
+      $("goalCard").hidden = true;
+    }
+
+    $("projMonth").textContent = Math.round(dailySave * 30) + " " + data.currency;
+    $("projYear").textContent = Math.round(dailySave * 365) + " " + data.currency;
+
+    $("milestones").innerHTML = MILESTONES.map(function (ms) {
+      var done = mins >= ms.mins;
+      return '<li class="' + (done ? "done" : "todo") + '"><span class="tick">' + (done ? "✓" : "·") + '</span><span class="txt"><b>' + ms.label + ":</b> " + ms.text + '</span>' +
+        (done ? "" : '<span class="when">بعد ' + fmt(ms.mins - mins) + "</span>") + "</li>";
+    }).join("");
+  }
+
+  function goHome() {
+    show("home");
+    $("quote").textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+    clearInterval(tick);
+    render();
+    tick = setInterval(render, 30000);
+  }
+
+  function initSetup() {
+    $("quitDate").value = toLocalInput(new Date());
+    $("setupErr").hidden = true;
+  }
+
+  $("startBtn").onclick = function () {
+    var why = $("why").value.trim();
+    var perDay = Number($("perDay").value);
+    var packPrice = Number($("packPrice").value);
+    var packSize = Number($("packSize").value);
+    var quitTs = new Date($("quitDate").value).getTime();
+    var goalName = $("goalName").value.trim();
+    var goalPrice = Number($("goalPrice").value) || 0;
+    var err = $("setupErr");
+
+    if (!why) {
+      err.textContent = "اكتب سببك الأهم، رح يساعدك وقت الرغبة.";
+      err.hidden = false;
+      return;
+    }
+    if (!(perDay > 0) || !(packSize > 0) || !(packPrice >= 0) || !quitTs) {
+      err.textContent = "تأكد إنك عبّيت كل الخانات بشكل صحيح.";
+      err.hidden = false;
+      return;
+    }
+    if (quitTs > Date.now()) {
+      err.textContent = "وقت البداية لازم يكون هلق أو قبل.";
+      err.hidden = false;
+      return;
+    }
+    err.hidden = true;
+    data = {
+      why: why, perDay: perDay, packPrice: packPrice, packSize: packSize,
+      currency: $("currency").value.trim() || "$",
+      quitTs: quitTs, bestMins: 0, resisted: 0,
+      goalName: goalName, goalPrice: goalPrice
+    };
+    save();
+    goHome();
+  };
+
+  function startCraving() {
+    show("craving");
+    $("whyText").textContent = data.why || "صحتك وحياتك";
+    $("stake").textContent = "عندك " + fmt(minutesSince(data.quitTs)) + " بدون تدخين. لا تضيّعها.";
+
+    var left = 300;
+    function paint() {
+      $("cravingTimer").textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+    }
+    paint();
+    clearInterval(craveInterval);
+    craveInterval = setInterval(function () {
+      left = Math.max(0, left - 1);
+      paint();
+      if (left === 0) clearInterval(craveInterval);
+    }, 1000);
+
+    var inhale = true;
+    var breath = $("breath");
+    function step() {
+      breath.classList.toggle("in", inhale);
+      $("breathText").textContent = inhale ? "شهيق..." : "زفير...";
+      inhale = !inhale;
+    }
+    clearInterval(breathInterval);
+    clearTimeout(breathStart);
+    breath.classList.remove("in");
+    $("breathText").textContent = "جاهز؟";
+    breathStart = setTimeout(step, 400);
+    breathInterval = setInterval(step, 4000);
+  }
+
+  function stopCraving() {
+    clearInterval(craveInterval);
+    clearInterval(breathInterval);
+    clearTimeout(breathStart);
+  }
+
+  $("cravingBtn").onclick = startCraving;
+
+  $("backBtn").onclick = function () {
+    stopCraving();
+    goHome();
+  };
+
+  $("resistBtn").onclick = function () {
+    stopCraving();
+    data.resisted = (data.resisted || 0) + 1;
+    save();
+    goHome();
+    cheer("برافو! هاي المرة رقم " + data.resisted + " اللي بتقاوم فيها. كل مرة بتصير أسهل.");
+  };
+
+  $("slipBtn").onclick = function () {
+    ask("ولا يهمك، الكل بيتعثر. بدك تبدأ العدّاد من جديد؟", function () {
+      data.bestMins = Math.max(data.bestMins || 0, minutesSince(data.quitTs));
+      data.quitTs = Date.now();
+      save();
+      render();
+      cheer("بداية جديدة. اللي صار صار، والمهم إنك كملت.");
+    });
+  };
+
+  $("settingsBtn").onclick = function () {
+    $("whyInput").value = data.why || "";
+    $("goalNameInput").value = data.goalName || "";
+    $("goalPriceInput").value = data.goalPrice || "";
+    show("settings");
+  };
+  $("closeSettings").onclick = goHome;
+  $("saveSettings").onclick = function () {
+    data.why = $("whyInput").value.trim();
+    data.goalName = $("goalNameInput").value.trim();
+    data.goalPrice = Number($("goalPriceInput").value) || 0;
+    save();
+    goHome();
+  };
+  $("resetAll").onclick = function () {
+    ask("متأكد؟ رح يتمسح كل شي.", function () {
+      try { localStorage.removeItem(KEY); } catch (e) { /* تجاهل */ }
+      data = null;
+      clearInterval(tick);
+      initSetup();
+      show("setup");
+    });
+  };
+
+  initSetup();
+  if (data && data.quitTs) { goHome(); } else { show("setup"); }
+</script>
+
 </body>
 </html>
