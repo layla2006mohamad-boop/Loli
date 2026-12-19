@@ -1,0 +1,115 @@
+/* Page content for the five main tabs. Phase 1 only builds the shell:
+   features that are not built yet are shown as clearly marked "coming" cards, never as dead buttons. */
+(function (NB) {
+  "use strict";
+
+  function soon(phase) {
+    return '<span class="badge">' + NB.icon("clock", 16) + "<span>قريباً · المرحلة " + phase + "</span></span>";
+  }
+
+  function greeting() {
+    var h = new Date().getHours();
+    if (h >= 5 && h < 12) return "صباح الخير";
+    if (h >= 12 && h < 18) return "نهارك سعيد";
+    if (h >= 18) return "مساء الخير";
+    return "طاب مساؤك";
+  }
+
+  function comingPage(opts) {
+    return {
+      title: opts.title,
+      html:
+        '<h1 class="page-title">' + opts.title + "</h1>" +
+        '<p class="lead">' + opts.lead + "</p>" +
+        '<section class="card coming">' + soon(opts.phase) +
+          '<h2 class="card-title">' + opts.cardTitle + "</h2>" +
+          '<p class="note">' + opts.note + "</p>" +
+        "</section>"
+    };
+  }
+
+  var pages = {
+    home: function () {
+      return {
+        title: "الرئيسية",
+        html:
+          '<div><p class="eyebrow">' + greeting() + "</p>" +
+          '<h1 class="page-title">أهلاً بك في نفس جديد</h1></div>' +
+          '<p class="lead">كل نفس جديد، بداية لحياة جديدة.</p>' +
+          '<section class="card coming" aria-labelledby="planTitle">' + soon(2) +
+            '<h2 class="card-title" id="planTitle">خطتك</h2>' +
+            '<p class="note">لم تختر خطة بعد. ستختار بين التقليل التدريجي أو يوم إقلاع مباشر، وتستطيع تعديلها لاحقاً دون فقدان سجلك.</p>' +
+          "</section>" +
+          '<section class="card" aria-labelledby="cravingTitle">' +
+            '<h2 class="card-title" id="cravingTitle">الرغبة بالتدخين</h2>' +
+            '<p class="note" id="cravingNote">أداة الرغبة قيد التجهيز، وستعمل دون إنترنت. حتى ذلك الوقت: اشرب ماءً، وغيّر مكانك، وانتظر بضع دقائق.</p>' +
+            '<button type="button" class="btn" disabled aria-describedby="cravingNote">' + NB.icon("wind", 22) + "<span>الرغبة بالتدخين · قريباً</span></button>" +
+          "</section>"
+      };
+    },
+
+    progress: function () {
+      return comingPage({
+        title: "التقدم", phase: 7,
+        lead: "تقدّمك يستحق أن تراه.",
+        cardTitle: "التقويم وسجل التقدم",
+        note: "ستجد هنا عرضاً يومياً وأسبوعياً وشهرياً، وملاحظات عن المزاج والمحفزات. ولن تُمسح الأيام السابقة إذا تعثرت."
+      });
+    },
+
+    learn: function () {
+      return comingPage({
+        title: "التعلم", phase: 5,
+        lead: "دروس قصيرة تساعدك على فهم عادتك.",
+        cardTitle: "مركز المعرفة",
+        note: "مقالات مبسطة عن النيكوتين والرغبة والمحفزات، ملخّصة من مصادر موثوقة مثل منظمة الصحة العالمية وCDC وNHS، مع اسم المصدر وتاريخ المراجعة."
+      });
+    },
+
+    journal: function () {
+      return comingPage({
+        title: "اليوميات", phase: 7,
+        lead: "مساحة خاصة بك وحدك.",
+        cardTitle: "دفتر اليوميات",
+        note: "أسئلة قصيرة مثل «ما أصعب موقف اليوم؟» و«ما الذي ساعدني؟». ما تكتبه يبقى على جهازك."
+      });
+    },
+
+    settings: function () {
+      var pref = NB.theme.pref;
+      function choice(value, icon, label) {
+        return '<label class="choice"><input type="radio" name="theme" value="' + value + '"' + (pref === value ? " checked" : "") + ">" +
+          '<span class="choice-box">' + NB.icon(icon, 24) + "<span>" + label + "</span></span></label>";
+      }
+      return {
+        title: "الإعدادات",
+        html:
+          '<h1 class="page-title">الإعدادات</h1>' +
+          '<fieldset class="card"><legend>المظهر</legend><div class="choices">' +
+            choice("auto", "monitor", "تلقائي") + choice("light", "sun", "فاتح") + choice("dark", "moon", "داكن") +
+          "</div></fieldset>" +
+          '<section class="card" aria-labelledby="introTitle">' +
+            '<h2 class="card-title" id="introTitle">التعريف بالتطبيق</h2>' +
+            '<button type="button" class="btn btn-secondary" id="replayIntro">' + NB.icon("rotate-ccw", 20) + "<span>إعادة عرض التعريف</span></button>" +
+          "</section>" +
+          '<section class="card" aria-labelledby="privacyTitle">' +
+            '<h2 class="card-title" id="privacyTitle">' + NB.icon("shield-check", 22) + " الخصوصية</h2>" +
+            '<p class="note">لا حساب ولا إعلانات ولا أدوات تتبع. ما تدخله يُحفظ على هذا الجهاز فقط، داخل متصفحك.</p>' +
+            soon(8) +
+            '<p class="note">تصدير بياناتك وحذفها بالكامل سيصلان في المرحلة 8.</p>' +
+          "</section>" +
+          '<p class="note">نفس جديد · الإصدار 0.1.0 (المرحلة 1)</p>',
+        mount: function (el) {
+          Array.prototype.forEach.call(el.querySelectorAll('input[name="theme"]'), function (input) {
+            input.addEventListener("change", function () { NB.theme.set(input.value); });
+          });
+          el.querySelector("#replayIntro").addEventListener("click", function () {
+            NB.onboarding.start({ onDone: function () { NB.router.go("settings"); } });
+          });
+        }
+      };
+    }
+  };
+
+  NB.pages = pages;
+})((window.NB = window.NB || {}));
