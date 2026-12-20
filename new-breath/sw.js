@@ -1,11 +1,13 @@
 /* Offline support: cache the app shell, answer from cache first, refresh in the background.
    Bump CACHE when files change so old copies are dropped. */
-const CACHE = "nb-v1";
+const CACHE = "nb-v2";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./styles/tokens.css", "./styles/global.css",
   "./src/lib/db.js", "./src/lib/theme.js", "./src/lib/icons.js",
+  "./src/lib/dates.js", "./src/lib/validate.js", "./src/lib/calc.js", "./src/lib/store.js", "./src/lib/ui.js",
   "./src/features/onboarding/onboarding.js", "./src/features/pages.js",
+  "./src/features/smoking-profile/profile.js", "./src/features/quit-plan/plan.js",
   "./src/app/router.js", "./src/app/main.js",
   "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png"
 ];

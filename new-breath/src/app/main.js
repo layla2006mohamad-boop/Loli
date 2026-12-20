@@ -34,7 +34,11 @@
             enterApp();
           } else {
             NB.onboarding.start({
-              onDone: function () { NB.db.set("onboardingDone", true).then(enterApp); }
+              onDone: function () {
+                NB.db.set("onboardingDone", true).then(enterApp).then(function () {
+                  return NB.store.getProfile();
+                }).then(function (p) { if (!p) NB.router.go("profile"); });
+              }
             });
           }
         });

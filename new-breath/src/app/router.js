@@ -1,35 +1,39 @@
-/* Tiny hash router: #/home, #/progress, #/learn, #/journal, #/settings.
+/* Tiny hash router.
+   Tabs: #/home #/progress #/learn #/journal #/settings
+   Other screens: #/profile, #/plan, #/plan/choose, #/plan/gradual, #/plan/direct
    Hash routing works on any static host, including GitHub Pages and file://. */
 (function (NB) {
   "use strict";
 
-  var ROUTES = [
+  var TABS = [
     { id: "home", label: "الرئيسية", icon: "home" },
     { id: "progress", label: "التقدم", icon: "trending-up" },
     { id: "learn", label: "التعلم", icon: "book-open" },
     { id: "journal", label: "اليوميات", icon: "notebook" },
     { id: "settings", label: "الإعدادات", icon: "sliders" }
   ];
-  var inited = false, current = null;
+  var EXTRA = ["profile", "plan"];
+  var inited = false, renderCount = 0;
 
-  function idFromHash() {
-    var m = /^#\/([a-z]+)/.exec(window.location.hash);
+  function parse() {
+    var m = /^#\/([a-z]+)(?:\/([a-z]+))?/.exec(window.location.hash);
     var id = m ? m[1] : "home";
-    return ROUTES.some(function (r) { return r.id === id; }) ? id : "home";
+    var known = EXTRA.indexOf(id) !== -1 || TABS.some(function (t) { return t.id === id; });
+    return known ? { id: id, sub: m && m[2] ? m[2] : null } : { id: "home", sub: null };
   }
 
   function render(focus) {
-    var id = idFromHash();
-    var page = NB.pages[id]();
+    var r = parse();
+    var page = NB.pages[r.id](r.sub);
     var main = document.getElementById("main");
+    main.dataset.token = String(++renderCount); // lets async screens know if they are still on show
     main.innerHTML = page.html;
     if (page.mount) page.mount(main);
     Array.prototype.forEach.call(document.querySelectorAll("#tabs a"), function (a) {
-      if (a.getAttribute("data-route") === id) a.setAttribute("aria-current", "page");
+      if (a.getAttribute("data-route") === r.id) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
     document.title = page.title + " — نفس جديد";
-    current = id;
     if (focus) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
   }
 
@@ -37,15 +41,14 @@
     init: function () {
       if (inited) { render(false); return; }
       inited = true;
-      var tabs = document.getElementById("tabs");
-      tabs.innerHTML = ROUTES.map(function (r) {
-        return '<li><a class="tab" href="#/' + r.id + '" data-route="' + r.id + '">' + NB.icon(r.icon, 24) + "<span>" + r.label + "</span></a></li>";
+      document.getElementById("tabs").innerHTML = TABS.map(function (t) {
+        return '<li><a class="tab" href="#/' + t.id + '" data-route="' + t.id + '">' + NB.icon(t.icon, 24) + "<span>" + t.label + "</span></a></li>";
       }).join("");
       window.addEventListener("hashchange", function () { render(true); });
       render(false);
     },
-    go: function (id) {
-      var target = "#/" + id;
+    go: function (path) {
+      var target = "#/" + path;
       if (window.location.hash === target) render(true);
       else window.location.hash = target;
     }

@@ -36,15 +36,20 @@
           '<div><p class="eyebrow">' + greeting() + "</p>" +
           '<h1 class="page-title">أهلاً بك في نفس جديد</h1></div>' +
           '<p class="lead">كل نفس جديد، بداية لحياة جديدة.</p>' +
-          '<section class="card coming" aria-labelledby="planTitle">' + soon(2) +
-            '<h2 class="card-title" id="planTitle">خطتك</h2>' +
-            '<p class="note">لم تختر خطة بعد. ستختار بين التقليل التدريجي أو يوم إقلاع مباشر، وتستطيع تعديلها لاحقاً دون فقدان سجلك.</p>' +
-          "</section>" +
+          '<section class="card" id="planCard" aria-live="polite"><p class="note">جارٍ التحميل…</p></section>' +
           '<section class="card" aria-labelledby="cravingTitle">' +
             '<h2 class="card-title" id="cravingTitle">الرغبة بالتدخين</h2>' +
             '<p class="note" id="cravingNote">أداة الرغبة قيد التجهيز، وستعمل دون إنترنت. حتى ذلك الوقت: اشرب ماءً، وغيّر مكانك، وانتظر بضع دقائق.</p>' +
             '<button type="button" class="btn" disabled aria-describedby="cravingNote">' + NB.icon("wind", 22) + "<span>الرغبة بالتدخين · قريباً</span></button>" +
-          "</section>"
+          "</section>",
+        mount: function (el) {
+          var alive = NB.ui.alive(el);
+          Promise.all([NB.store.getProfile(), NB.store.getPlan()]).then(function (v) {
+            if (!alive()) return;
+            NB.planUI.homeCard(el.querySelector("#planCard"), v[0], v[1]);
+            if (v[0] && v[0].nickname) el.querySelector(".eyebrow").textContent = greeting() + "، " + v[0].nickname;
+          });
+        }
       };
     },
 
@@ -88,6 +93,11 @@
           '<fieldset class="card"><legend>المظهر</legend><div class="choices">' +
             choice("auto", "monitor", "تلقائي") + choice("light", "sun", "فاتح") + choice("dark", "moon", "داكن") +
           "</div></fieldset>" +
+          '<section class="card" aria-labelledby="mineTitle">' +
+            '<h2 class="card-title" id="mineTitle">ملفي وخطتي</h2>' +
+            '<a class="btn btn-secondary" href="#/profile">ملف التدخين</a>' +
+            '<a class="btn btn-secondary" href="#/plan">خطة الإقلاع</a>' +
+          "</section>" +
           '<section class="card" aria-labelledby="introTitle">' +
             '<h2 class="card-title" id="introTitle">التعريف بالتطبيق</h2>' +
             '<button type="button" class="btn btn-secondary" id="replayIntro">' + NB.icon("rotate-ccw", 20) + "<span>إعادة عرض التعريف</span></button>" +
@@ -98,7 +108,7 @@
             soon(8) +
             '<p class="note">تصدير بياناتك وحذفها بالكامل سيصلان في المرحلة 8.</p>' +
           "</section>" +
-          '<p class="note">نفس جديد · الإصدار 0.1.0 (المرحلة 1)</p>',
+          '<p class="note">نفس جديد · الإصدار 0.2.0 (المرحلة 2)</p>',
         mount: function (el) {
           Array.prototype.forEach.call(el.querySelectorAll('input[name="theme"]'), function (input) {
             input.addEventListener("change", function () { NB.theme.set(input.value); });
