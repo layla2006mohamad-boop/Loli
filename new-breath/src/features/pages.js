@@ -33,15 +33,16 @@
       return {
         title: "الرئيسية",
         html:
-          '<div><p class="eyebrow">' + greeting() + "</p>" +
-          '<h1 class="page-title">أهلاً بك في نفس جديد</h1></div>' +
-          '<p class="lead">كل نفس جديد، بداية لحياة جديدة.</p>' +
-          '<section class="card" id="planCard" aria-live="polite"><p class="note">جارٍ التحميل…</p></section>' +
-          '<section class="card" aria-labelledby="cravingTitle">' +
-            '<h2 class="card-title" id="cravingTitle">الرغبة بالتدخين</h2>' +
-            '<p class="note" id="cravingNote">أداة الرغبة قيد التجهيز، وستعمل دون إنترنت. حتى ذلك الوقت: اشرب ماءً، وغيّر مكانك، وانتظر بضع دقائق.</p>' +
-            '<button type="button" class="btn" disabled aria-describedby="cravingNote">' + NB.icon("wind", 22) + "<span>الرغبة بالتدخين · قريباً</span></button>" +
-          "</section>" + NB.dashboard.html(),
+          '<header class="home-head"><p class="eyebrow">' + greeting() + "</p>" +
+          '<h1 class="page-title">أهلاً بك في نفس جديد</h1></header>' +
+          '<section class="hero" aria-labelledby="cravingTitle">' +
+            '<span class="hero-icon" aria-hidden="true">' + NB.icon("wind", 28) + "</span>" +
+            '<h2 class="hero-title" id="cravingTitle">جاءتك رغبة بالتدخين؟</h2>' +
+            '<p class="hero-note" id="cravingNote">الأداة قيد التجهيز وستعمل دون إنترنت. حتى ذلك الوقت: اشرب ماءً، وغيّر مكانك، وانتظر بضع دقائق.</p>' +
+            '<button type="button" class="btn hero-btn" disabled aria-describedby="cravingNote">' + NB.icon("wind", 22) + "<span>ابدأ · قريباً</span></button>" +
+          "</section>" +
+          NB.dashboard.html() +
+          '<section class="card card-plan" id="planCard" aria-live="polite"><p class="note">جارٍ التحميل…</p></section>',
         mount: function (el) {
           NB.dashboard.mount(el);
           var alive = NB.ui.alive(el);

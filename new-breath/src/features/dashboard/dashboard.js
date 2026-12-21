@@ -16,34 +16,34 @@
           '<button type="button" class="btn btn-secondary" id="logUndo">تراجع عن آخر تسجيل</button>' +
         "</div>" +
         '<button type="button" class="btn btn-secondary" id="logZero" hidden>لم أدخّن اليوم</button>' +
-      "</section>" +
-      '<section class="card" id="weekCard" aria-labelledby="weekTitle" hidden>' +
-        '<h2 class="card-title" id="weekTitle">هذا الأسبوع</h2>' +
-        '<p class="stat" id="weekMain"></p>' +
-        '<div class="bar" id="weekBar" role="progressbar" aria-labelledby="weekTitle" aria-valuemin="0" aria-valuenow="0" aria-valuemax="1"><span></span></div>' +
-        '<p class="note" id="weekNote"></p>' +
+        '<div class="sub" id="weekCard" hidden>' +
+          '<h3 class="sub-title" id="weekTitle">هذا الأسبوع</h3>' +
+          '<p class="sub-main" id="weekMain"></p>' +
+          '<div class="bar bar-sm" id="weekBar" role="progressbar" aria-labelledby="weekTitle" aria-valuemin="0" aria-valuenow="0" aria-valuemax="1"><span></span></div>' +
+          '<p class="note" id="weekNote"></p>' +
+        "</div>" +
       "</section>" +
       '<section class="card" id="statsCard" aria-labelledby="statsTitle" hidden>' +
         '<h2 class="card-title" id="statsTitle">أرقامك التقديرية</h2>' +
         '<div class="stats">' +
-          '<div class="stat-box"><span class="stat-num" id="sAvoided">0</span><span class="stat-label">سيجارة لم تدخنها</span></div>' +
-          '<div class="stat-box"><span class="stat-num" id="sMoney">0</span><span class="stat-label">لم تنفقه</span></div>' +
+          '<div class="stat-box"><span class="stat-ico" aria-hidden="true">' + NB.icon("shield-check", 22) + '</span><span class="stat-num" id="sAvoided">0</span><span class="stat-label">سيجارة لم تدخنها</span></div>' +
+          '<div class="stat-box"><span class="stat-ico" aria-hidden="true">' + NB.icon("trending-up", 22) + '</span><span class="stat-num" id="sMoney">0</span><span class="stat-label">لم تنفقه</span></div>' +
         "</div>" +
-        '<p class="note" id="sSince" hidden></p>' +
+        '<p class="note since" id="sSince" hidden></p>' +
         '<details class="card-details"><summary>كيف نحسب هذه الأرقام؟</summary>' +
           '<p class="note" id="how1"></p><p class="note" id="how2"></p>' +
           '<p class="note">هذه تقديرات مقارنة بعادتك قبل البدء، وليست دليلاً على الامتناع الكامل. الأيام التي لم تسجّلها لا تُحسب، واليوم الحالي يُضاف عند انتهائه.</p>' +
         "</details>" +
       "</section>" +
-      '<section class="card" aria-labelledby="msgTitle">' +
-        '<h2 class="card-title" id="msgTitle">كلمة لك</h2>' +
+      '<section class="card card-msg" aria-labelledby="msgTitle">' +
+        '<h2 class="card-title" id="msgTitle">' + NB.icon("heart", 20) + " كلمة لك</h2>" +
         '<p class="msg" id="msgText"></p>' +
         '<button type="button" class="btn btn-text" id="msgNext">رسالة أخرى</button>' +
       "</section>" +
-      '<nav class="card" aria-label="اختصارات"><ul class="shortcuts">' +
-        '<li><a href="#/learn">' + NB.icon("book-open", 20) + "<span>تعلّم عن الرغبة</span></a></li>" +
-        '<li><a href="#/plan">' + NB.icon("target", 20) + "<span>خطتي</span></a></li>" +
-        '<li><a href="#/profile">' + NB.icon("sliders", 20) + "<span>ملفي</span></a></li>" +
+      '<nav aria-label="اختصارات"><ul class="shortcuts">' +
+        '<li><a href="#/learn">' + NB.icon("book-open", 22) + "<span>تعلّم</span></a></li>" +
+        '<li><a href="#/plan">' + NB.icon("target", 22) + "<span>خطتي</span></a></li>" +
+        '<li><a href="#/profile">' + NB.icon("sliders", 22) + "<span>ملفي</span></a></li>" +
       "</ul></nav>"
     );
   }
