@@ -337,3 +337,15 @@ html { scroll-padding-bottom: calc(var(--tabbar-h) + var(--s5)); }
 .callout { background: var(--surface-2); border-radius: var(--r-sm); padding: var(--s3); margin: 0; }
 .sources { margin: 0; padding-inline-start: var(--s5); display: flex; flex-direction: column; gap: var(--s2); }
 .sources a { color: var(--primary); font-weight: 600; overflow-wrap: anywhere; }
+
+/* ---- Phase 6: achievements ---- */
+.section-title { font-size: var(--fs-base); font-weight: 800; color: var(--text-muted); margin-top: var(--s2); }
+.ach-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.ach { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--surface); min-width: 0; }
+.ach-ico { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--primary); }
+.ach.is-locked { background: transparent; border: 1px dashed var(--border); }
+.ach.is-locked .ach-ico { color: var(--text-muted); }
+.ach.is-locked .ach-title { color: var(--text-muted); }
+.ach-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ach-title { font-weight: 800; }
+.ach-date { font-size: var(--fs-sm); color: var(--primary); font-weight: 600; }

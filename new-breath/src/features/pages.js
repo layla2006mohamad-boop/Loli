@@ -56,12 +56,14 @@
     },
 
     progress: function () {
-      return comingPage({
+      var page = comingPage({
         title: "التقدم", phase: 7,
         lead: "تقدّمك يستحق أن تراه.",
         cardTitle: "التقويم وسجل التقدم",
         note: "ستجد هنا عرضاً يومياً وأسبوعياً وشهرياً، وملاحظات عن المزاج والمحفزات. ولن تُمسح الأيام السابقة إذا تعثرت."
       });
+      page.html += '<a class="btn btn-secondary" href="#/achievements">' + NB.icon("award", 20) + "<span>إنجازاتي</span></a>";
+      return page;
     },
 
     learn: function () {
@@ -110,7 +112,7 @@
             soon(8) +
             '<p class="note">تصدير بياناتك وحذفها بالكامل سيصلان في المرحلة 8.</p>' +
           "</section>" +
-          '<p class="note">نفس جديد · الإصدار 0.5.0 (المرحلة 5)</p>',
+          '<p class="note">نفس جديد · الإصدار 0.6.0 (المرحلة 6)</p>',
         mount: function (el) {
           Array.prototype.forEach.call(el.querySelectorAll('input[name="theme"]'), function (input) {
             input.addEventListener("change", function () { NB.theme.set(input.value); });

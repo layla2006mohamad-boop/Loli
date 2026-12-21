@@ -100,6 +100,30 @@
       return run;
     },
 
+    /* Lessons read, and achievements earned: { id: "YYYY-MM-DD" }. An earned achievement is never removed. */
+    getRead: function () { return db.get("readLessons", []); },
+    markLesson: function (id) {
+      return db.get("readLessons", []).then(function (list) {
+        if (list.indexOf(id) !== -1) return list;
+        list.push(id);
+        return db.set("readLessons", list).then(function () { return list; });
+      });
+    },
+    getAchievements: function () { return db.get("achievements", {}); },
+    /* Checks every rule against the saved data, stores newly earned ones, and returns their ids. */
+    syncAchievements: function () {
+      var self = this;
+      return Promise.all([self.getProfile(), self.getPlan(), self.getBaseline(), self.getLog(), self.getCravings(), self.getRead(), db.get("achievements", {})])
+        .then(function (v) {
+          var ctx = { profile: v[0], plan: v[1], baseline: v[2], log: v[3] || {}, cravings: v[4] || [], read: v[5] || [],
+            lessonCount: (NB.articles || []).length, today: NB.dates.today(), now: Date.now() };
+          var now = NB.achievements.evaluate(ctx), saved = v[6] || {}, fresh = [];
+          Object.keys(now).forEach(function (id) { if (!saved[id]) { saved[id] = ctx.today; fresh.push(id); } });
+          if (!fresh.length) return [];
+          return db.set("achievements", saved).then(function () { return fresh; });
+        });
+    },
+
     setChecklist: function (itemKey, value) {
       return db.get("plan", null).then(function (plan) {
         if (!plan || plan.type !== "direct") return null;

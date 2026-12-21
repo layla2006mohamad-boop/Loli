@@ -45,7 +45,13 @@
           '<ul class="sources">' + src + "</ul>" +
           '<p class="note">راجعنا النص مع هذه الصفحات بتاريخ ' + esc(fmtDate(a.checked)) + ". فتح الروابط يحتاج إنترنت.</p>" +
         "</section>" +
-        '<p class="note">معلومات تعليمية عامة وليست تشخيصاً أو نصيحة طبية. لأي قلق صحي تحدث مع طبيبك.</p>'
+        '<p class="note">معلومات تعليمية عامة وليست تشخيصاً أو نصيحة طبية. لأي قلق صحي تحدث مع طبيبك.</p>',
+      mount: function (el) {
+        var alive = NB.ui.alive(el);
+        NB.store.markLesson(a.id).then(function () { return NB.store.syncAchievements(); }).then(function (ids) {
+          if (alive()) NB.achievementsUI.celebrate(ids);
+        });
+      }
     };
   }
 

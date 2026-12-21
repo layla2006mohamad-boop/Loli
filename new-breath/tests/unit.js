@@ -82,3 +82,35 @@ console.log(fails ? 'FAILED ' + fails : 'ALL UNIT TESTS PASSED');
   console.log(f2 ? 'PHASE 3 FAILED ' + f2 : 'PHASE 3 UNIT TESTS PASSED');
   if (f2) process.exitCode = 1;
 }
+
+/* ---------- phase 6: achievements ---------- */
+{
+  require('../src/lib/achievements.js');
+  let f3 = 0;
+  const eq3 = (a, b, m) => { const ok = JSON.stringify(a) === JSON.stringify(b); console.log((ok ? 'PASS ' : 'FAIL ') + m + (ok ? '' : ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b))); if (!ok) f3++; };
+  const A = NB.achievements, T = '2026-12-20';
+  const profile = { perDay: 20, priceMode: 'pack', packPrice: 30, packSize: 20, currency: '$' };
+  const base = { profile, plan: null, log: {}, cravings: [], read: [], lessonCount: 7, today: T, now: 1 };
+  eq3(Object.keys(A.evaluate(base)), [], 'nothing earned on an empty start');
+  eq3(!!A.evaluate(Object.assign({}, base, { plan: { type: 'direct', direct: { quitDate: '2026-12-25', checklist: {} } } })).plan, true, 'profile + plan earns "started"');
+  const zeros = {}; ['2026-12-10', '2026-12-12', '2026-12-15'].forEach(k => zeros[k] = { count: 0, times: [] });
+  zeros['2026-12-16'] = { count: 9, times: [] };
+  const e = A.evaluate(Object.assign({}, base, { log: zeros }));
+  eq3([!!e.firstlog, !!e.firstzero, !!e.zero3, !!e.zero7], [true, true, true, false], 'zero days add up without needing to be consecutive, and a heavy day does not remove them');
+  eq3(!!A.evaluate(Object.assign({}, base, { cravings: [{}, {}, {}, {}, {}] })).crave5, true, '5 cravings');
+  eq3(!!A.evaluate(Object.assign({}, base, { cravings: [{}, {}] })).crave5, false, '2 cravings is not 5');
+  eq3(!!A.evaluate(Object.assign({}, base, { read: ['a'] })).learn1 && !A.evaluate(Object.assign({}, base, { read: ['a'] })).learnall, true, 'first lesson but not all');
+  eq3(!!A.evaluate(Object.assign({}, base, { read: ['a','b','c','d','e','f','g'] })).learnall, true, 'all lessons');
+  const dayLog = { '2026-12-12': { count: 0, times: [] }, '2026-12-13': { count: 0, times: [] }, '2026-12-14': { count: 0, times: [] }, '2026-12-15': { count: 0, times: [] }, '2026-12-16': { count: 0, times: [] } };
+  eq3(!!A.evaluate(Object.assign({}, base, { log: dayLog })).avoid50, true, '5 finished days at baseline 20 and 0 smoked = 100 avoided earns 50');
+  eq3(!!A.evaluate(Object.assign({}, base, { log: dayLog })).avoid200, false, '100 avoided does not earn 200');
+  const gp = { type: 'gradual', gradual: { steps: [{ startDate: '2026-12-10', perDay: 5 }] } };
+  eq3(!!A.evaluate(Object.assign({}, base, { plan: gp, log: { '2026-12-12': { count: 5, times: [] } } })).intarget, true, 'a finished day at the limit counts as within target');
+  eq3(!!A.evaluate(Object.assign({}, base, { plan: gp, log: { '2026-12-12': { count: 6, times: [] } } })).intarget, false, 'over the limit does not');
+  eq3(!!A.evaluate(Object.assign({}, base, { plan: gp, log: { [T]: { count: 1, times: [] } } })).intarget, false, 'today is not counted until it ends');
+  const full = { type: 'direct', direct: { quitDate: '2026-12-25', checklist: { removeItems: true, tellSupporter: true, knowTriggers: true, prepAlternatives: true } } };
+  eq3(!!A.evaluate(Object.assign({}, base, { plan: full })).prep, true, 'full prep checklist');
+  eq3(new Set(A.defs.map(d => d.id)).size === A.defs.length, true, 'achievement ids are unique');
+  console.log(f3 ? 'PHASE 6 FAILED ' + f3 : 'PHASE 6 UNIT TESTS PASSED');
+  if (f3) process.exitCode = 1;
+}

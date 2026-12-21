@@ -44,7 +44,7 @@
       '<nav aria-label="اختصارات"><ul class="shortcuts">' +
         '<li><a href="#/learn">' + NB.icon("book-open", 22) + "<span>تعلّم</span></a></li>" +
         '<li><a href="#/plan">' + NB.icon("target", 22) + "<span>خطتي</span></a></li>" +
-        '<li><a href="#/profile">' + NB.icon("sliders", 22) + "<span>ملفي</span></a></li>" +
+        '<li><a href="#/achievements">' + NB.icon("award", 22) + "<span>إنجازاتي</span></a></li>" +
       "</ul></nav>"
     );
   }
@@ -115,7 +115,8 @@
         " سجّلتها) والمال = العدد × " + C.formatMoney(s.perCig, state.profile.currency) + " للسيجارة.";
     }
 
-    function apply(log) { if (alive()) { state.log = log; render(); } }
+    function apply(log) { if (alive()) { state.log = log; render(); sync(); } }
+    function sync() { NB.store.syncAchievements().then(function (ids) { if (alive()) NB.achievementsUI.celebrate(ids); }); }
     function act(fn) { fn().then(apply); }
 
     $("#logAdd").addEventListener("click", function () { act(function () { return NB.store.logAdd(D.today(), Date.now()); }); });
@@ -130,6 +131,7 @@
       if (!alive()) return;
       state.profile = v[0]; state.plan = v[1]; state.baseline = v[2]; state.log = v[3] || {}; state.cravings = (v[4] || []).length;
       render();
+      sync();
       var timer = setInterval(function () { if (!alive()) clearInterval(timer); else render(); }, 60000);
     });
   }
