@@ -301,3 +301,22 @@ main .card { padding: var(--s4) var(--s4) var(--s4); border-color: transparent; 
 html { scroll-padding-bottom: calc(var(--tabbar-h) + var(--s5)); }
 
 .toast { pointer-events: none; }
+
+/* ---- Phase 4: craving tool ---- */
+.craving section { display: flex; flex-direction: column; gap: var(--s4); }
+.craving section[hidden] { display: none; }
+.center { text-align: center; }
+.scale { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.scale legend { font-weight: 700; padding: 0; margin-bottom: var(--s2); }
+.cv-time { text-align: center; font-size: 3.25rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--primary); margin-top: var(--s2); }
+.breath-wrap { position: relative; display: grid; place-items: center; height: 220px; }
+.breath-wrap[hidden] { display: none; }
+.breath {
+  position: absolute; width: 190px; height: 190px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--soft-mint), var(--accent) 60%, var(--primary));
+  opacity: .5; animation: breathe 10s ease-in-out infinite;
+}
+.breath-text { position: relative; font-size: var(--fs-lg); font-weight: 800; color: var(--text); text-shadow: 0 0 12px var(--bg); }
+@keyframes breathe { 0% { transform: scale(.62); } 40% { transform: scale(1); } 100% { transform: scale(.62); } }
+@media (prefers-reduced-motion: reduce) { .breath { animation: none; transform: scale(.85); } }
+.card-idea .card-title { color: var(--primary); font-size: var(--fs-base); }

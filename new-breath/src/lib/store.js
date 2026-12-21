@@ -13,7 +13,7 @@
   }
 
   /* Log changes run one at a time, so quick taps never overwrite each other. */
-  var queue = Promise.resolve();
+  var queue = Promise.resolve(), cq = Promise.resolve();
   function serial(mutate) {
     var run = queue.then(function () {
       return db.get("log", {}).then(function (log) {
@@ -85,6 +85,19 @@
       return serial(function (log) {
         if (!log[day]) log[day] = { count: 0, times: [], updatedAt: Date.now() };
       });
+    },
+
+    /* Craving sessions: [{ id, startedAt, seconds, before, after, trigger }]. Intensities and trigger are optional. */
+    getCravings: function () { return db.get("cravings", []); },
+    addCraving: function (entry) {
+      var run = cq.then(function () {
+        return db.get("cravings", []).then(function (list) {
+          list.push(entry);
+          return db.set("cravings", list.slice(-500)).then(function () { return list; });
+        });
+      });
+      cq = run.catch(function () {});
+      return run;
     },
 
     setChecklist: function (itemKey, value) {

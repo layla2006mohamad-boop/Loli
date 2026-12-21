@@ -38,8 +38,8 @@
           '<section class="hero" aria-labelledby="cravingTitle">' +
             '<span class="hero-icon" aria-hidden="true">' + NB.icon("wind", 28) + "</span>" +
             '<h2 class="hero-title" id="cravingTitle">جاءتك رغبة بالتدخين؟</h2>' +
-            '<p class="hero-note" id="cravingNote">الأداة قيد التجهيز وستعمل دون إنترنت. حتى ذلك الوقت: اشرب ماءً، وغيّر مكانك، وانتظر بضع دقائق.</p>' +
-            '<button type="button" class="btn hero-btn" disabled aria-describedby="cravingNote">' + NB.icon("wind", 22) + "<span>ابدأ · قريباً</span></button>" +
+            '<p class="hero-note" id="cravingNote">٣ دقائق من التنفس الهادئ وأفكار بديلة، حتى تمرّ الموجة. تعمل دون إنترنت.</p>' +
+            '<a class="btn hero-btn" href="#/craving" aria-describedby="cravingNote">' + NB.icon("wind", 22) + "<span>ابدأ الآن</span></a>" +
           "</section>" +
           NB.dashboard.html() +
           '<section class="card card-plan" id="planCard" aria-live="polite"><p class="note">جارٍ التحميل…</p></section>',
@@ -110,7 +110,7 @@
             soon(8) +
             '<p class="note">تصدير بياناتك وحذفها بالكامل سيصلان في المرحلة 8.</p>' +
           "</section>" +
-          '<p class="note">نفس جديد · الإصدار 0.3.0 (المرحلة 3)</p>',
+          '<p class="note">نفس جديد · الإصدار 0.4.0 (المرحلة 4)</p>',
         mount: function (el) {
           Array.prototype.forEach.call(el.querySelectorAll('input[name="theme"]'), function (input) {
             input.addEventListener("change", function () { NB.theme.set(input.value); });

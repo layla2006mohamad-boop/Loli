@@ -1,6 +1,6 @@
 /* Tiny hash router.
    Tabs: #/home #/progress #/learn #/journal #/settings
-   Other screens: #/profile, #/plan, #/plan/choose, #/plan/gradual, #/plan/direct
+   Other screens: #/profile, #/craving, #/plan, #/plan/choose, #/plan/gradual, #/plan/direct
    Hash routing works on any static host, including GitHub Pages and file://. */
 (function (NB) {
   "use strict";
@@ -12,7 +12,7 @@
     { id: "journal", label: "اليوميات", icon: "notebook" },
     { id: "settings", label: "الإعدادات", icon: "sliders" }
   ];
-  var EXTRA = ["profile", "plan"];
+  var EXTRA = ["profile", "plan", "craving"];
   var inited = false, renderCount = 0;
 
   function parse() {

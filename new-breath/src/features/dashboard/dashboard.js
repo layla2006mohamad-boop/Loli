@@ -30,6 +30,7 @@
           '<div class="stat-box"><span class="stat-ico" aria-hidden="true">' + NB.icon("trending-up", 22) + '</span><span class="stat-num" id="sMoney">0</span><span class="stat-label">لم تنفقه</span></div>' +
         "</div>" +
         '<p class="note since" id="sSince" hidden></p>' +
+        '<p class="note since" id="sCrav" hidden></p>' +
         '<details class="card-details"><summary>كيف نحسب هذه الأرقام؟</summary>' +
           '<p class="note" id="how1"></p><p class="note" id="how2"></p>' +
           '<p class="note">هذه تقديرات مقارنة بعادتك قبل البدء، وليست دليلاً على الامتناع الكامل. الأيام التي لم تسجّلها لا تُحسب، واليوم الحالي يُضاف عند انتهائه.</p>' +
@@ -59,7 +60,7 @@
   function mount(el) {
     var alive = NB.ui.alive(el);
     var $ = function (s) { return el.querySelector(s); };
-    var state = { profile: null, plan: null, baseline: null, log: {} };
+    var state = { profile: null, plan: null, baseline: null, log: {}, cravings: 0 };
     var msgIndex = Math.floor(Date.now() / 86400000) % NB.messages.length;
 
     function render() {
@@ -105,6 +106,9 @@
       var since = $("#sSince");
       since.hidden = s.sinceLastMinutes === null;
       if (s.sinceLastMinutes !== null) since.textContent = "منذ آخر سيجارة سجّلتها أنت: " + C.formatSince(s.sinceLastMinutes);
+      var cr = $("#sCrav");
+      cr.hidden = state.cravings < 1;
+      if (state.cravings) cr.textContent = "رغبات انتظرتها حتى هدأت: " + C.formatNumber(state.cravings);
       $("#how1").textContent = "عدد الأيام المحسوبة: " + s.daysCounted + ". عادتك الأساسية " + C.formatNumber(s.baselinePerDay) +
         " سيجارة يومياً" + (s.originalPerDay !== s.baselinePerDay ? " (كانت " + C.formatNumber(s.originalPerDay) + " عند البداية)" : "") + ".";
       $("#how2").textContent = "المحسوب = (" + C.formatNumber(s.baselineTotal) + " متوقعة) − (" + C.formatNumber(s.smokedTotal) +
@@ -122,9 +126,9 @@
     $("#msgNext").addEventListener("click", function () { msgIndex += 1; showMsg(); });
     showMsg();
 
-    Promise.all([NB.store.getProfile(), NB.store.getPlan(), NB.store.getBaseline(), NB.store.getLog()]).then(function (v) {
+    Promise.all([NB.store.getProfile(), NB.store.getPlan(), NB.store.getBaseline(), NB.store.getLog(), NB.store.getCravings()]).then(function (v) {
       if (!alive()) return;
-      state.profile = v[0]; state.plan = v[1]; state.baseline = v[2]; state.log = v[3] || {};
+      state.profile = v[0]; state.plan = v[1]; state.baseline = v[2]; state.log = v[3] || {}; state.cravings = (v[4] || []).length;
       render();
       var timer = setInterval(function () { if (!alive()) clearInterval(timer); else render(); }, 60000);
     });
