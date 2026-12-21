@@ -239,3 +239,17 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 }
 a.btn { text-decoration: none; }
 a.btn-secondary, a.btn-primary { width: 100%; }
+
+/* ---- Phase 3: home dashboard ---- */
+.bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0; background: var(--progress); border-radius: 999px; transition: width .3s ease; }
+.bar.is-over > span { background: var(--warn); }
+.row-actions { display: grid; grid-template-columns: 1fr; gap: var(--s2); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.stat-box { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: var(--s3); border-radius: var(--r-md, 12px); background: var(--surface-2); }
+.stat-num { font-size: var(--fs-lg); font-weight: 800; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.stat-label { color: var(--text-muted); font-size: var(--fs-sm, .875rem); }
+.msg { font-size: var(--fs-md, 1.05rem); line-height: 1.8; margin: 0; }
+.shortcuts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.shortcuts a { display: flex; align-items: center; gap: var(--s2); min-height: 48px; color: var(--primary); font-weight: 700; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }

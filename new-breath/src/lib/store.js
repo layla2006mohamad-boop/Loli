@@ -12,6 +12,19 @@
     return out;
   }
 
+  /* Log changes run one at a time, so quick taps never overwrite each other. */
+  var queue = Promise.resolve();
+  function serial(mutate) {
+    var run = queue.then(function () {
+      return db.get("log", {}).then(function (log) {
+        mutate(log);
+        return db.set("log", log).then(function () { return log; });
+      });
+    });
+    queue = run.catch(function () { /* keep the queue alive */ });
+    return run;
+  }
+
   NB.store = {
     getProfile: function () { return db.get("profile", null); },
     getPlan: function () { return db.get("plan", null); },
@@ -49,6 +62,28 @@
         plan.updatedAt = now;
         tasks.push(db.set("plan", plan));
         return Promise.all(tasks).then(function () { return plan; });
+      });
+    },
+
+    /* Daily log: { "YYYY-MM-DD": { count, times: [ms...], updatedAt } }.
+       A day that has an entry was logged on purpose, even when its count is 0. */
+    getLog: function () { return db.get("log", {}); },
+    logAdd: function (day, ts) {
+      return serial(function (log) {
+        var e = log[day] || { count: 0, times: [] };
+        log[day] = { count: e.count + 1, times: e.times.concat([ts]), updatedAt: ts };
+      });
+    },
+    logUndo: function (day) {
+      return serial(function (log) {
+        var e = log[day];
+        if (!e || e.count < 1) return;
+        log[day] = { count: e.count - 1, times: e.times.slice(0, Math.max(0, e.count - 1)), updatedAt: Date.now() };
+      });
+    },
+    logZero: function (day) {
+      return serial(function (log) {
+        if (!log[day]) log[day] = { count: 0, times: [], updatedAt: Date.now() };
       });
     },
 

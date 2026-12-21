@@ -41,8 +41,9 @@
             '<h2 class="card-title" id="cravingTitle">الرغبة بالتدخين</h2>' +
             '<p class="note" id="cravingNote">أداة الرغبة قيد التجهيز، وستعمل دون إنترنت. حتى ذلك الوقت: اشرب ماءً، وغيّر مكانك، وانتظر بضع دقائق.</p>' +
             '<button type="button" class="btn" disabled aria-describedby="cravingNote">' + NB.icon("wind", 22) + "<span>الرغبة بالتدخين · قريباً</span></button>" +
-          "</section>",
+          "</section>" + NB.dashboard.html(),
         mount: function (el) {
+          NB.dashboard.mount(el);
           var alive = NB.ui.alive(el);
           Promise.all([NB.store.getProfile(), NB.store.getPlan()]).then(function (v) {
             if (!alive()) return;
@@ -108,7 +109,7 @@
             soon(8) +
             '<p class="note">تصدير بياناتك وحذفها بالكامل سيصلان في المرحلة 8.</p>' +
           "</section>" +
-          '<p class="note">نفس جديد · الإصدار 0.2.0 (المرحلة 2)</p>',
+          '<p class="note">نفس جديد · الإصدار 0.3.0 (المرحلة 3)</p>',
         mount: function (el) {
           Array.prototype.forEach.call(el.querySelectorAll('input[name="theme"]'), function (input) {
             input.addEventListener("change", function () { NB.theme.set(input.value); });
