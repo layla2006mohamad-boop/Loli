@@ -1,6 +1,6 @@
 /* Tiny hash router.
    Tabs: #/home #/progress #/learn #/journal #/settings
-   Other screens: #/profile, #/craving, #/plan, #/plan/choose, #/plan/gradual, #/plan/direct
+   Other screens: #/learn/<lesson>, #/profile, #/craving, #/plan, #/plan/choose, #/plan/gradual, #/plan/direct
    Hash routing works on any static host, including GitHub Pages and file://. */
 (function (NB) {
   "use strict";
