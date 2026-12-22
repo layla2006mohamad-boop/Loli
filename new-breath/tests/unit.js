@@ -135,3 +135,31 @@ console.log(fails ? 'FAILED ' + fails : 'ALL UNIT TESTS PASSED');
   console.log(f4 ? 'PHASE 7 FAILED ' + f4 : 'PHASE 7 UNIT TESTS PASSED');
   if (f4) process.exitCode = 1;
 }
+
+/* ---------- phase 8: backup file ---------- */
+{
+  require('../src/lib/backup.js');
+  let f5 = 0;
+  const eq5 = (a, b, m) => { const ok = JSON.stringify(a) === JSON.stringify(b); console.log((ok ? 'PASS ' : 'FAIL ') + m + (ok ? '' : ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b))); if (!ok) f5++; };
+  const B = global.NB.backup;
+  const good = B.build({ profile: { perDay: 20 }, log: { '2026-12-01': { count: 3, times: [] } }, cravings: [{ startedAt: 1 }], journal: { '2026-12-01': { mood: 3 } }, theme: 'dark', onboardingDone: true, achievements: { plan: '2026-12-01' }, triggerPlan: { stress: 'x' }, readLessons: ['cravings'] }, '0.8.0');
+  const text = JSON.stringify(good);
+  eq5(Object.keys(B.parse(text).data).sort(), ['achievements', 'cravings', 'journal', 'log', 'onboardingDone', 'profile', 'readLessons', 'theme', 'triggerPlan'], 'a good file round-trips');
+  eq5(B.build({ junk: 1, log: {} }, 'x').data, { log: {} }, 'build keeps only known keys');
+  eq5(!!B.parse('').error && !!B.parse('not json').error && !!B.parse('[]').error, true, 'empty, broken and non-object files are refused');
+  eq5(!!B.parse(JSON.stringify({ app: 'other', format: 1, data: { log: {} } })).error, true, 'files from another app are refused');
+  eq5(!!B.parse(JSON.stringify({ app: 'new-breath', format: 2, data: { log: {} } })).error, true, 'unknown format version is refused');
+  const bad = (k, v) => !!B.parse(JSON.stringify({ app: 'new-breath', format: 1, data: { [k]: v } })).error;
+  eq5(bad('log', { 'abc': { count: 1 } }), true, 'log with a non-date key is refused');
+  eq5(bad('log', { '2026-12-01': { count: -1 } }), true, 'negative count is refused');
+  eq5(bad('log', { '2026-12-01': { count: 1.5 } }), true, 'fractional count is refused');
+  eq5(bad('theme', 'blue'), true, 'unknown theme is refused');
+  eq5(bad('cravings', [{}]), true, 'craving without a time is refused');
+  eq5(bad('triggerPlan', { stress: 'x'.repeat(301) }), true, 'over-long trigger text is refused');
+  eq5(bad('achievements', { plan: 'yesterday' }), true, 'achievement with a bad date is refused');
+  eq5(!!B.parse('{"app":"new-breath","format":1,"data":{"log":{"__proto__":{"count":1}}}}').error, true, '__proto__ key is refused');
+  eq5(!!B.parse(JSON.stringify({ app: 'new-breath', format: 1, data: { nothing: 1 } })).error, true, 'a file with no known data is refused');
+  eq5(!!B.parse('x'.repeat(6 * 1024 * 1024)).error, true, 'huge input is refused');
+  console.log(f5 ? 'PHASE 8 FAILED ' + f5 : 'PHASE 8 UNIT TESTS PASSED');
+  if (f5) process.exitCode = 1;
+}

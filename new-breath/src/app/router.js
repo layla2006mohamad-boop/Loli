@@ -12,7 +12,7 @@
     { id: "journal", label: "اليوميات", icon: "notebook" },
     { id: "settings", label: "الإعدادات", icon: "sliders" }
   ];
-  var EXTRA = ["profile", "plan", "craving", "achievements", "triggers"];
+  var EXTRA = ["profile", "plan", "craving", "achievements", "triggers", "privacy"];
   var inited = false, renderCount = 0;
 
   function parse() {

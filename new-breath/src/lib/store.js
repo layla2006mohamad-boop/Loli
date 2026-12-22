@@ -141,6 +141,21 @@
     getTriggerPlan: function () { return db.get("triggerPlan", {}); },
     saveTriggerPlan: function (map) { return mutate("triggerPlan", {}, function (m) { Object.keys(m).forEach(function (k) { delete m[k]; }); Object.keys(map).forEach(function (k) { m[k] = map[k]; }); }); },
 
+    /* Whole-device data: export, replace (import) and delete. */
+    exportAll: function () {
+      return Promise.all(NB.backup.KEYS.map(function (k) { return db.get(k, undefined); })).then(function (vals) {
+        var data = {};
+        NB.backup.KEYS.forEach(function (k, i) { if (vals[i] !== undefined) data[k] = vals[i]; });
+        return NB.backup.build(data, NB.version);
+      });
+    },
+    replaceAll: function (data) {
+      return db.clear().then(function () {
+        return Promise.all(Object.keys(data).map(function (k) { return db.set(k, data[k]); }));
+      });
+    },
+    deleteAll: function () { return db.clear(); },
+
     setChecklist: function (itemKey, value) {
       return db.get("plan", null).then(function (plan) {
         if (!plan || plan.type !== "direct") return null;

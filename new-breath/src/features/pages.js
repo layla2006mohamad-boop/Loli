@@ -110,10 +110,9 @@
           '<section class="card" aria-labelledby="privacyTitle">' +
             '<h2 class="card-title" id="privacyTitle">' + NB.icon("shield-check", 22) + " الخصوصية</h2>" +
             '<p class="note">لا حساب ولا إعلانات ولا أدوات تتبع. ما تدخله يُحفظ على هذا الجهاز فقط، داخل متصفحك.</p>' +
-            soon(8) +
-            '<p class="note">تصدير بياناتك وحذفها بالكامل سيصلان في المرحلة 8.</p>' +
+            '<a class="btn btn-secondary" href="#/privacy">خصوصيتي وبياناتي</a>' +
           "</section>" +
-          '<p class="note">نفس جديد · الإصدار 0.7.0 (المرحلة 7)</p>',
+          '<p class="note">نفس جديد · الإصدار 0.8.0 (المرحلة 8)</p>',
         mount: function (el) {
           Array.prototype.forEach.call(el.querySelectorAll('input[name="theme"]'), function (input) {
             input.addEventListener("change", function () { NB.theme.set(input.value); });

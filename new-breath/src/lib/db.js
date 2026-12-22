@@ -45,6 +45,17 @@
       mem.set(key, value);
       return run("readwrite", function (s) { return s.put(value, key); }).then(function () { return true; });
     },
+    keys: function () {
+      return run("readonly", function (s) { return s.getAllKeys(); }).then(function (r) {
+        if (r.fallback) return Array.from(mem.keys());
+        return r.value || [];
+      });
+    },
+    /* Removes every saved value, including the in-memory copy. */
+    clear: function () {
+      mem.clear();
+      return run("readwrite", function (s) { return s.clear(); }).then(function () { return true; });
+    },
     remove: function (key) {
       mem.delete(key);
       return run("readwrite", function (s) { return s.delete(key); }).then(function () { return true; });

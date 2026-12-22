@@ -13,6 +13,7 @@
     return media.matches;
   }
 
+  NB.version = "0.8.0";
   NB.theme = {
     pref: "auto",
     apply: function (pref) {
