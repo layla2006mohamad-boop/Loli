@@ -101,6 +101,7 @@
             '<h2 class="card-title" id="mineTitle">ملفي وخطتي</h2>' +
             '<a class="btn btn-secondary" href="#/profile">ملف التدخين</a>' +
             '<a class="btn btn-secondary" href="#/plan">خطة الإقلاع</a>' +
+            '<a class="btn btn-secondary" href="#/triggers">خطة المحفزات</a>' +
           "</section>" +
           '<section class="card" aria-labelledby="introTitle">' +
             '<h2 class="card-title" id="introTitle">التعريف بالتطبيق</h2>' +
@@ -112,7 +113,7 @@
             soon(8) +
             '<p class="note">تصدير بياناتك وحذفها بالكامل سيصلان في المرحلة 8.</p>' +
           "</section>" +
-          '<p class="note">نفس جديد · الإصدار 0.6.0 (المرحلة 6)</p>',
+          '<p class="note">نفس جديد · الإصدار 0.7.0 (المرحلة 7)</p>',
         mount: function (el) {
           Array.prototype.forEach.call(el.querySelectorAll('input[name="theme"]'), function (input) {
             input.addEventListener("change", function () { NB.theme.set(input.value); });

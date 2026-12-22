@@ -120,6 +120,21 @@
     return res;
   }
 
+  /* How a logged day looks on the calendar. "over" is a neutral amber, never an alarm colour. */
+  function dayStatus(plan, profile, entry, day) {
+    if (!entry) return "none";
+    if (entry.count === 0) return "zero";
+    var t = dayTarget(plan, day);
+    var limit = t !== null ? t : (profile ? profile.perDay - 1 : Infinity);
+    return entry.count <= limit ? "ok" : "over";
+  }
+
+  /* Month layout for a week that starts on Saturday: how many blank cells first, and how many days. */
+  function monthGrid(year, month) {
+    var first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+    return { offset: (first + 1) % 7, days: new Date(Date.UTC(year, month, 0)).getUTCDate() };
+  }
+
   function formatNumber(n) { return Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
   function formatMoney(n, currency) { return formatNumber(n >= 100 ? Math.round(n) : Math.round(n * 100) / 100) + " " + currency; }
   function formatSince(mins) {
@@ -132,6 +147,6 @@
 
   NB.calc = {
     costPerCig: costPerCig, generateSteps: generateSteps, planStatus: planStatus,
-    dayTarget: dayTarget, summarize: summarize, formatNumber: formatNumber, formatMoney: formatMoney, formatSince: formatSince
+    dayTarget: dayTarget, dayStatus: dayStatus, monthGrid: monthGrid, summarize: summarize, formatNumber: formatNumber, formatMoney: formatMoney, formatSince: formatSince
   };
 })((window.NB = window.NB || {}));

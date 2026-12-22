@@ -114,3 +114,24 @@ console.log(fails ? 'FAILED ' + fails : 'ALL UNIT TESTS PASSED');
   console.log(f3 ? 'PHASE 6 FAILED ' + f3 : 'PHASE 6 UNIT TESTS PASSED');
   if (f3) process.exitCode = 1;
 }
+
+/* ---------- phase 7: calendar helpers ---------- */
+{
+  let f4 = 0;
+  const eq4 = (a, b, m) => { const ok = JSON.stringify(a) === JSON.stringify(b); console.log((ok ? 'PASS ' : 'FAIL ') + m + (ok ? '' : ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b))); if (!ok) f4++; };
+  const C4 = global.NB.calc;
+  // 1 Dec 2026 is a Tuesday; week starts Saturday => Sat Sun Mon Tue => offset 3
+  eq4(C4.monthGrid(2026, 12), { offset: 3, days: 31 }, 'Dec 2026 starts on the 4th column (Saturday first)');
+  eq4(C4.monthGrid(2028, 2), { offset: 3, days: 29 }, 'Feb 2028 has 29 days and starts on a Tuesday');
+  eq4(C4.monthGrid(2027, 1), { offset: 6, days: 31 }, 'Jan 2027 starts on a Friday');
+  const prof = { perDay: 10 };
+  const plan = { type: 'gradual', gradual: { steps: [{ startDate: '2026-12-01', perDay: 6 }] } };
+  eq4(C4.dayStatus(plan, prof, undefined, '2026-12-02'), 'none', 'unlogged day');
+  eq4(C4.dayStatus(plan, prof, { count: 0 }, '2026-12-02'), 'zero', 'zero day');
+  eq4(C4.dayStatus(plan, prof, { count: 6 }, '2026-12-02'), 'ok', 'at the plan limit is ok');
+  eq4(C4.dayStatus(plan, prof, { count: 7 }, '2026-12-02'), 'over', 'above the limit is over');
+  eq4(C4.dayStatus(null, prof, { count: 9 }, '2026-12-02'), 'ok', 'no plan: below habit is ok');
+  eq4(C4.dayStatus(null, prof, { count: 10 }, '2026-12-02'), 'over', 'no plan: at habit is not an improvement');
+  console.log(f4 ? 'PHASE 7 FAILED ' + f4 : 'PHASE 7 UNIT TESTS PASSED');
+  if (f4) process.exitCode = 1;
+}

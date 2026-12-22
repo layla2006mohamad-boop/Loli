@@ -44,6 +44,10 @@
       test: function (c) { return (c.read || []).length >= 1; } },
     { id: "learnall", icon: "book-open", title: "أنهيت كل الدروس", desc: "قرأت كل دروس مركز المعرفة.",
       test: function (c) { return c.lessonCount > 0 && (c.read || []).length >= c.lessonCount; } },
+    { id: "journal1", icon: "notebook", title: "أول يومية", desc: "كتبت أول يومية لك، وهي تبقى على جهازك.",
+      test: function (c) { return Object.keys(c.journal || {}).length >= 1; } },
+    { id: "trigplan", icon: "sliders", title: "خطة لمحفزاتك", desc: "كتبت ما ستفعله عندما يأتيك محفز.",
+      test: function (c) { return Object.keys(c.triggerPlan || {}).some(function (k) { return String(c.triggerPlan[k] || "").trim(); }); } },
     { id: "prep", icon: "clock", title: "جهّزت للإقلاع", desc: "أكملت قائمة التحضير ليوم الإقلاع.",
       test: function (c) {
         var l = c.plan && c.plan.type === "direct" && c.plan.direct.checklist;

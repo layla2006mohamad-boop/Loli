@@ -25,6 +25,16 @@
     return run;
   }
 
+  /* Generic one-at-a-time read-modify-write for small saved maps. */
+  var mq = Promise.resolve();
+  function mutate(key, fallback, fn) {
+    var run = mq.then(function () {
+      return db.get(key, fallback).then(function (v) { fn(v); return db.set(key, v).then(function () { return v; }); });
+    });
+    mq = run.catch(function () {});
+    return run;
+  }
+
   NB.store = {
     getProfile: function () { return db.get("profile", null); },
     getPlan: function () { return db.get("plan", null); },
@@ -113,9 +123,9 @@
     /* Checks every rule against the saved data, stores newly earned ones, and returns their ids. */
     syncAchievements: function () {
       var self = this;
-      return Promise.all([self.getProfile(), self.getPlan(), self.getBaseline(), self.getLog(), self.getCravings(), self.getRead(), db.get("achievements", {})])
+      return Promise.all([self.getProfile(), self.getPlan(), self.getBaseline(), self.getLog(), self.getCravings(), self.getRead(), db.get("achievements", {}), self.getJournal(), self.getTriggerPlan()])
         .then(function (v) {
-          var ctx = { profile: v[0], plan: v[1], baseline: v[2], log: v[3] || {}, cravings: v[4] || [], read: v[5] || [],
+          var ctx = { profile: v[0], plan: v[1], baseline: v[2], log: v[3] || {}, cravings: v[4] || [], read: v[5] || [], journal: v[7] || {}, triggerPlan: v[8] || {},
             lessonCount: (NB.articles || []).length, today: NB.dates.today(), now: Date.now() };
           var now = NB.achievements.evaluate(ctx), saved = v[6] || {}, fresh = [];
           Object.keys(now).forEach(function (id) { if (!saved[id]) { saved[id] = ctx.today; fresh.push(id); } });
@@ -123,6 +133,13 @@
           return db.set("achievements", saved).then(function () { return fresh; });
         });
     },
+
+    /* Journal: { "YYYY-MM-DD": { mood, hard, helped, note, updatedAt } } and the trigger plan: { triggerKey: text } */
+    getJournal: function () { return db.get("journal", {}); },
+    saveJournalDay: function (day, entry) { return mutate("journal", {}, function (j) { j[day] = entry; }); },
+    deleteJournalDay: function (day) { return mutate("journal", {}, function (j) { delete j[day]; }); },
+    getTriggerPlan: function () { return db.get("triggerPlan", {}); },
+    saveTriggerPlan: function (map) { return mutate("triggerPlan", {}, function (m) { Object.keys(m).forEach(function (k) { delete m[k]; }); Object.keys(map).forEach(function (k) { m[k] = map[k]; }); }); },
 
     setChecklist: function (itemKey, value) {
       return db.get("plan", null).then(function (plan) {
