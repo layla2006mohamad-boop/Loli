@@ -103,6 +103,15 @@
             '<a class="btn btn-secondary" href="#/plan">خطة الإقلاع</a>' +
             '<a class="btn btn-secondary" href="#/triggers">خطة المحفزات</a>' +
           "</section>" +
+          '<section class="card" id="installCard" aria-labelledby="instTitle" hidden>' +
+            '<h2 class="card-title" id="instTitle">' + NB.icon("home", 22) + " ثبّت التطبيق على هاتفك</h2>" +
+            '<p class="note">يفتح مثل أي تطبيق، ويعمل دون إنترنت.</p>' +
+            '<button type="button" class="btn btn-primary" id="installBtn" hidden>تثبيت الآن</button>' +
+            '<details class="card-details"><summary>كيف أثبّته يدوياً؟</summary>' +
+              '<p class="note"><strong>أندرويد (Chrome):</strong> افتح قائمة المتصفح (⋮) ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>' +
+              '<p class="note"><strong>آيفون (Safari):</strong> اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>' +
+              '<p class="note">يلزم فتح رابط التطبيق المستضاف (https) وليس ملفاً محفوظاً على الجهاز.</p></details>' +
+          "</section>" +
           '<section class="card" aria-labelledby="introTitle">' +
             '<h2 class="card-title" id="introTitle">التعريف بالتطبيق</h2>' +
             '<button type="button" class="btn btn-secondary" id="replayIntro">' + NB.icon("rotate-ccw", 20) + "<span>إعادة عرض التعريف</span></button>" +
@@ -112,11 +121,20 @@
             '<p class="note">لا حساب ولا إعلانات ولا أدوات تتبع. ما تدخله يُحفظ على هذا الجهاز فقط، داخل متصفحك.</p>' +
             '<a class="btn btn-secondary" href="#/privacy">خصوصيتي وبياناتي</a>' +
           "</section>" +
-          '<p class="note">نفس جديد · الإصدار 0.8.0 (المرحلة 8)</p>',
+          '<p class="note">نفس جديد · الإصدار 1.0.0</p>',
         mount: function (el) {
           Array.prototype.forEach.call(el.querySelectorAll('input[name="theme"]'), function (input) {
             input.addEventListener("change", function () { NB.theme.set(input.value); });
           });
+          var card = el.querySelector("#installCard"), btn = el.querySelector("#installBtn");
+          function showInstall() {
+            card.hidden = NB.install.standalone() || !/^https?:$/.test(window.location.protocol);
+            btn.hidden = !NB.install.canPrompt();
+          }
+          showInstall();
+          var onReady = function () { if (document.body.contains(card)) showInstall(); else window.removeEventListener("nb-install-ready", onReady); };
+          window.addEventListener("nb-install-ready", onReady);
+          btn.addEventListener("click", function () { NB.install.prompt().then(function (done) { if (done) NB.ui.toast("تم التثبيت."); showInstall(); }); });
           el.querySelector("#replayIntro").addEventListener("click", function () {
             NB.onboarding.start({ onDone: function () { NB.router.go("settings"); } });
           });

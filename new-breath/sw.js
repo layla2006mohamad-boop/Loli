@@ -1,16 +1,16 @@
 /* Offline support: cache the app shell, answer from cache first, refresh in the background.
    Bump CACHE when files change so old copies are dropped. */
-const CACHE = "nb-v8";
+const CACHE = "nb-v9";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./styles/tokens.css", "./styles/global.css",
-  "./src/lib/db.js", "./src/lib/theme.js", "./src/lib/icons.js",
+  "./src/lib/db.js", "./src/lib/theme.js", "./src/lib/install.js", "./src/lib/icons.js",
   "./src/lib/dates.js", "./src/lib/validate.js", "./src/lib/calc.js", "./src/lib/achievements.js", "./src/lib/backup.js", "./src/lib/store.js", "./src/lib/ui.js",
   "./src/data/messages.js", "./src/data/alternatives.js", "./src/data/articles.js", "./src/features/learn/learn.js", "./src/features/achievements/achievements.js", "./src/features/progress/progress.js", "./src/features/privacy/privacy.js", "./src/features/journal/journal.js", "./src/features/craving/craving.js", "./src/features/dashboard/dashboard.js",
   "./src/features/onboarding/onboarding.js", "./src/features/pages.js",
   "./src/features/smoking-profile/profile.js", "./src/features/quit-plan/plan.js",
   "./src/app/router.js", "./src/app/main.js",
-  "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png"
+  "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon-180.png", "./icons/favicon-32.png", "./icons/favicon-48.png"
 ];
 
 self.addEventListener("install", (event) => {
