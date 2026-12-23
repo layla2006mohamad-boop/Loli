@@ -12,7 +12,7 @@
     { id: "journal", label: "اليوميات", icon: "notebook" },
     { id: "settings", label: "الإعدادات", icon: "sliders" }
   ];
-  var EXTRA = ["profile", "plan", "craving", "achievements", "triggers", "privacy"];
+  var EXTRA = ["profile", "plan", "craving", "achievements", "triggers", "privacy", "chat"];
   var inited = false, renderCount = 0;
 
   function parse() {
@@ -23,12 +23,13 @@
   }
 
   function render(focus) {
+    if (typeof NB._leave === "function") { try { NB._leave(); } catch (e) { /* ignore */ } NB._leave = null; }
     var r = parse();
     var page = NB.pages[r.id](r.sub);
     var main = document.getElementById("main");
     main.dataset.token = String(++renderCount); // lets async screens know if they are still on show
     main.innerHTML = page.html;
-    if (page.mount) page.mount(main);
+    if (page.mount) { var leave = page.mount(main); if (typeof leave === "function") NB._leave = leave; }
     Array.prototype.forEach.call(document.querySelectorAll("#tabs a"), function (a) {
       if (a.getAttribute("data-route") === r.id) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");

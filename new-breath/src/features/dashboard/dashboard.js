@@ -41,6 +41,7 @@
         '<p class="msg" id="msgText"></p>' +
         '<button type="button" class="btn btn-text" id="msgNext">رسالة أخرى</button>' +
       "</section>" +
+      '<a class="card chat-card" href="#/chat"><span class="chat-ico" aria-hidden="true">' + NB.icon("heart", 24) + '</span><span class="chat-txt"><strong>تحكي مع سند؟</strong><span class="note">رفيق ذكاء اصطناعي بلهجة سورية يشجعك</span></span>' + NB.icon("chevron-left", 20) + "</a>" +
       '<nav aria-label="اختصارات"><ul class="shortcuts">' +
         '<li><a href="#/learn">' + NB.icon("book-open", 22) + "<span>تعلّم</span></a></li>" +
         '<li><a href="#/plan">' + NB.icon("target", 22) + "<span>خطتي</span></a></li>" +

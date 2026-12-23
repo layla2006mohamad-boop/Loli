@@ -10,7 +10,7 @@ SERVER2=$!
 trap 'kill $SERVER $SERVER2 2>/dev/null' EXIT
 sleep 1
 status=0
-for t in phase1 phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase10 qa-pages; do
+for t in phase1 phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase10 phase11 qa-pages; do
   echo "== $t"; node tests/e2e/$t.js 2>&1 | grep -E "FAIL|ALL PASSED|FAILED|QA CLEAN|^##|^  - " || status=1
 done
 echo "== qa-environment (offline, keyboard, odd data, time zones) - takes a few minutes"

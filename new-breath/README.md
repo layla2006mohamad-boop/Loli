@@ -1,7 +1,7 @@
 # نفس جديد · NEW BREATH
 
 تطبيق ويب تقدمي (PWA) عربي، يعمل من اليمين لليسار، يساعد على الإقلاع عن السجائر بهدوء ودون لوم.
-**الإصدار 1.0.0**
+**الإصدار 1.1.0**
 
 ## ما فيه
 
@@ -12,6 +12,7 @@
 - **الإنجازات**: 18 إنجازاً تكافئ الجهد لا التتابع فقط. الأيام تُجمع ولا تُصفَّر، وما يُكسب لا يُسحب.
 - **التقدم واليوميات**: أعمدة آخر 7 أيام، تقويم شهري، تصحيح أي يوم، يومية خاصة، وخطة المحفزات.
 - **الخصوصية**: نسخة احتياطية JSON، استعادة بفحص صارم، وحذف كل البيانات بخطوتين.
+- **سند** (محادثة ذكاء اصطناعي بالعامية السورية): تعمل فقط عند فتح التطبيق من داخل Claude، وبعد موافقة صريحة. المحادثة لا تُحفظ، وملخص الخطة لا يُرسل إلا إذا فعّلته، ورسائل الخطر تُعالَج محلياً ولا تُرسل.
 - وضع فاتح وداكن وتلقائي، وتثبيت على الهاتف.
 
 ## الخصوصية
@@ -23,7 +24,7 @@
 
 - لا تشخيص ولا جرعات ولا وعود بالنتائج. المحتوى تعليمي عام.
 - الأرقام «التقديرية» مقارنة بعادتك قبل البدء، وليست دليلاً على الامتناع الكامل.
-- مساعد الذكاء الاصطناعي ليس في هذا الإصدار. سيُضاف لاحقاً بشاشة موافقة صريحة.
+- سند يحتاج قدرة Claude المجانية (`sample`)، فلا يعمل في النسخة المستضافة على GitHub Pages أو بعد التثبيت على الهاتف. هناك تظهر شاشة «غير متاحة هلق». لتشغيله خارج Claude يلزم خادم وسيط ومفتاح API مدفوع، وهذا خارج مبادئ الإصدار الأول (لا خادم ولا مفاتيح).
 
 ## التشغيل محلياً
 
@@ -58,10 +59,10 @@ python3 -m http.server 8765
 ```
 index.html, manifest.webmanifest, sw.js
 styles/        tokens.css (ألوان وأحجام)، global.css
-src/lib/       db, theme, install, icons, dates, validate, calc, achievements, backup, store, ui
+src/lib/       db, theme, install, icons, dates, validate, calc, achievements, backup, chatprompt, store, ui
 src/data/      messages, alternatives, articles
 src/features/  onboarding, smoking-profile, quit-plan, dashboard, craving, learn,
-               achievements, progress, journal, privacy, pages
+               achievements, progress, journal, privacy, chat, pages
 src/app/       router, main
 tests/         unit.js، و tests/e2e/ (Playwright)
 tools/         bundle_preview.py

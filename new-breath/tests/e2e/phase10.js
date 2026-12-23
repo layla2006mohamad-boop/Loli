@@ -72,7 +72,7 @@ const png = f => { const d = fs.readFileSync(f); return [d.readUInt32BE(16), d.r
     await p.waitForFunction(() => window.__asked === 1);
     ok(true, 'install button triggers the browser prompt');
     ok(!(await p.isVisible('#installBtn')), 'button hides after use');
-    ok((await p.textContent('main')).includes('1.0.0'), 'version 1.0.0 shown');
+    ok(/الإصدار 1\.\d+\.\d+/.test(await p.textContent('main')), 'version shown');
     await ctx.close();
   }
   await b.close(); console.log(fails ? 'FAILED ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);

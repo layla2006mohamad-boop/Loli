@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const URL = 'http://localhost:8765/';
 const ROUTES = ['home', 'progress', 'learn', 'learn/cravings', 'learn/withdrawal', 'learn/triggers', 'learn/addiction', 'learn/timeline', 'learn/slips', 'learn/support',
-  'journal', 'settings', 'profile', 'plan', 'plan/choose', 'plan/gradual', 'plan/direct', 'craving', 'achievements', 'triggers', 'privacy'];
+  'journal', 'settings', 'profile', 'plan', 'plan/choose', 'plan/gradual', 'plan/direct', 'craving', 'achievements', 'triggers', 'privacy', 'chat'];
 const issues = new Map(); let checks = 0;
 const flag = (k, msg) => { if (!issues.has(k)) issues.set(k, new Set()); issues.get(k).add(msg); };
 

@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const URL = 'http://localhost:8765/';
-const ROUTES = ['home', 'progress', 'learn', 'learn/cravings', 'journal', 'settings', 'profile', 'plan', 'plan/gradual', 'plan/direct', 'craving', 'achievements', 'triggers', 'privacy'];
+const ROUTES = ['home', 'progress', 'learn', 'learn/cravings', 'journal', 'settings', 'profile', 'plan', 'plan/gradual', 'plan/direct', 'craving', 'achievements', 'triggers', 'privacy', 'chat'];
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
   const ONLY = process.env.ONLY || '';
