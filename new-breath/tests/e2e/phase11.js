@@ -45,7 +45,7 @@ const MOCK = `
     const ctx = await b.newContext({ viewport: { width: 360, height: 640 }, locale: 'ar' });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     const posts = [];
-    await p.route('https://sanad.layla2006mohamad.workers.dev/**', async route => {
+    await p.route('https://nafas-jadid.layla2006mohamad.workers.dev/api/chat', async route => {
       const req = route.request();
       if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'Content-Type' } });
       posts.push(JSON.parse(req.postData()));

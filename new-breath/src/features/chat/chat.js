@@ -5,7 +5,7 @@
 (function (NB) {
   "use strict";
   var U = NB.ui, P = NB.chatPrompt, esc = U.esc;
-  var REMOTE_URL = window.__NB_NO_REMOTE ? "" : "https://sanad.layla2006mohamad.workers.dev";
+  var REMOTE_URL = window.__NB_NO_REMOTE ? "" : "https://nafas-jadid.layla2006mohamad.workers.dev/api/chat";
   var state = NB.chat = { history: [], ctx: false, epoch: 0 };
   var SUGGEST = ["عندي رغبة هلق", "تعثرت وبدي أبدأ من جديد", "شو أعمل بدل التدخين؟", "شجعني شوي"];
 
