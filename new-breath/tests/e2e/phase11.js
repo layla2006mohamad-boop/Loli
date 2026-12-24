@@ -29,6 +29,7 @@ const MOCK = `
   // 1. outside Claude: unavailable, nothing to consent to
   {
     const ctx = await b.newContext({ viewport: { width: 360, height: 640 }, locale: 'ar' });
+    await ctx.addInitScript('window.__NB_NO_REMOTE = true;');
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL); await p.waitForSelector('#onboarding:not([hidden])');
     await p.evaluate(async () => { await NB.db.set('onboardingDone', true); });
@@ -37,6 +38,40 @@ const MOCK = `
     ok((await p.textContent('#chUnavail')).includes('غير متاحة'), 'outside Claude: clear message');
     ok(await p.isVisible('#chUnavail a[href="#/craving"]'), 'outside Claude: points to the craving tool');
     ok(errs.length === 0, 'outside Claude: no errors');
+    await ctx.close();
+  }
+  // 1b. outside Claude with the proxy: consent first, then chat through the proxy (mocked, no real network)
+  {
+    const ctx = await b.newContext({ viewport: { width: 360, height: 640 }, locale: 'ar' });
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    const posts = [];
+    await p.route('https://sanad.layla2006mohamad.workers.dev/**', async route => {
+      const req = route.request();
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'Content-Type' } });
+      posts.push(JSON.parse(req.postData()));
+      const n = posts.length;
+      if (n === 2) return route.fulfill({ status: 429, headers: { 'access-control-allow-origin': '*' }, body: '{"error":"rate_limited"}' });
+      return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ text: 'أهلين، أنا معك. خد نفس عميق.' }) });
+    });
+    await p.goto(URL); await p.waitForSelector('#onboarding:not([hidden])');
+    await p.evaluate(async () => { await NB.db.set('onboardingDone', true); });
+    await p.goto(URL + '#/chat'); await p.reload(); await p.waitForSelector('#chConsent:not([hidden])');
+    ok((await p.textContent('#chConsent')).includes('OpenRouter'), 'proxy: consent names the external service');
+    ok(posts.length === 0, 'proxy: nothing sent before consent');
+    await p.check('#chAgree'); await p.click('#chStart'); await p.waitForSelector('#chMain:not([hidden])');
+    ok((await p.evaluate(() => NB.db.get('chatConsent', null))).b === 'remote', 'proxy: consent is saved for the proxy');
+    await p.fill('#chInput', 'كيفك يا سند'); await p.click('#chSend');
+    await p.waitForFunction(() => document.querySelectorAll('#chLog li').length === 3);
+    ok(posts.length === 1 && posts[0].messages.slice(-1)[0].content === 'كيفك يا سند' && !('prompt' in posts[0]), 'proxy: sends only the messages');
+    ok(!JSON.stringify(posts[0]).includes('"context":"') || posts[0].context === '', 'proxy: no plan summary unless opted in');
+    await p.fill('#chInput', 'تاني'); await p.click('#chSend');
+    await p.waitForSelector('#chErr:not([hidden])');
+    ok((await p.textContent('#chErr')).includes('استنى'), 'proxy: rate limit message');
+    ok((await p.inputValue('#chInput')) === 'تاني', 'proxy: text restored after an error');
+    await p.fill('#chInput', 'بدي موت'); await p.click('#chSend');
+    await p.waitForTimeout(300);
+    ok(posts.length === 2, 'proxy: crisis message is NOT sent');
+    ok(errs.length === 0, 'proxy: no errors ' + errs.join('|'));
     await ctx.close();
   }
   for (const [w, h, scheme] of [[360, 640, 'light'], [320, 568, 'dark']]) {

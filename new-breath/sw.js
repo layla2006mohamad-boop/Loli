@@ -1,6 +1,6 @@
 /* Offline support: cache the app shell, answer from cache first, refresh in the background.
    Bump CACHE when files change so old copies are dropped. */
-const CACHE = "nb-v10";
+const CACHE = "nb-v11";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./styles/tokens.css", "./styles/global.css",

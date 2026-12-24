@@ -1,9 +1,11 @@
-/* "Sanad" chat. Works only where Claude provides the free `sample` capability (when the app is opened from Claude).
-   Everywhere else it shows a calm "not available" screen. Nothing is sent before explicit consent, the plan summary is
+/* "Sanad" chat. Two backends: inside Claude it uses the free `sample` capability; everywhere else it talks to the app's
+   own small proxy (Cloudflare Worker) that holds the AI key, so users need no key. If neither exists it shows a calm
+   "not available" screen. Nothing is sent before explicit consent, the plan summary is
    a separate opt-in, and the conversation lives in memory only. */
 (function (NB) {
   "use strict";
   var U = NB.ui, P = NB.chatPrompt, esc = U.esc;
+  var REMOTE_URL = window.__NB_NO_REMOTE ? "" : "https://sanad.layla2006mohamad.workers.dev";
   var state = NB.chat = { history: [], ctx: false, epoch: 0 };
   var SUGGEST = ["عندي رغبة هلق", "تعثرت وبدي أبدأ من جديد", "شو أعمل بدل التدخين؟", "شجعني شوي"];
 
@@ -22,12 +24,12 @@
 
         '<section class="card" id="chConsent" hidden aria-labelledby="chConT"><h2 class="card-title" id="chConT">قبل ما تحكي مع سند</h2>' +
           '<ul class="points">' +
-            "<li>سند <strong>ذكاء اصطناعي</strong> يعمل عبر Claude، وقد يخطئ. ليس طبيباً ولا يعطي تشخيصاً أو جرعات.</li>" +
-            "<li>رسائلك التي تكتبها هنا <strong>تُرسل إلى Claude (Anthropic)</strong> ليكتب الرد. لا تكتب اسمك الكامل ولا رقمك ولا عنوانك.</li>" +
+            "<li id=\"chLi1\">سند <strong>ذكاء اصطناعي</strong> يعمل عبر Claude، وقد يخطئ. ليس طبيباً ولا يعطي تشخيصاً أو جرعات.</li>" +
+            "<li id=\"chLi2\">رسائلك التي تكتبها هنا <strong>تُرسل إلى Claude (Anthropic)</strong> ليكتب الرد. لا تكتب اسمك الكامل ولا رقمك ولا عنوانك.</li>" +
             "<li>لا نحفظ المحادثة. تبقى على الشاشة فقط وتُمسح عند إغلاق التطبيق أو بزر «مسح المحادثة».</li>" +
             "<li>ملخص خطتك لا يُرسل إلا إذا فعّلته أنت.</li>" +
             "<li>في الخطر أو الطوارئ اتصل برقم الطوارئ في بلدك أو بشخص قريب، لا بسند.</li></ul>" +
-          '<label class="check-row"><input type="checkbox" id="chAgree"><span>قرأت ما سبق وأوافق على إرسال رسائلي إلى Claude</span></label>' +
+          '<label class="check-row"><input type="checkbox" id="chAgree"><span id="chAgreeTxt">قرأت ما سبق وأوافق على إرسال رسائلي إلى Claude</span></label>' +
           '<p class="field-err" id="chAgreeErr" role="alert" hidden>فعّل الموافقة حتى نبدأ.</p>' +
           '<button type="button" class="btn btn-primary" id="chStart">أوافق وأبدأ</button></section>' +
 
@@ -48,7 +50,7 @@
 
       mount: function (el) {
         var alive = U.alive(el), $ = function (s) { return el.querySelector(s); };
-        var sample = null, ctrl = null, pending = false;
+        var sample = null, ctrl = null, pending = false, backend = "claude";
         function show(id) { ["#chWait", "#chUnavail", "#chConsent", "#chMain"].forEach(function (s) { $(s).hidden = s !== id; }); }
 
         function add(role, text) {
@@ -74,6 +76,24 @@
           });
         }
 
+        function remoteAsk(text, ctx, signal) {
+          var msgs = state.history.slice(-10).map(function (m) { return { role: m.role, content: m.text }; });
+          msgs.push({ role: "user", content: String(text).slice(0, 500) });
+          return fetch(REMOTE_URL, { method: "POST", headers: { "Content-Type": "application/json" }, signal: signal,
+            body: JSON.stringify({ messages: msgs, context: ctx || "" }) })
+            .then(function (r) { if (r.status === 429) throw { code: "rate_limited" }; if (!r.ok) throw { code: "upstream" }; return r.json(); })
+            .then(function (d) { return { text: d && d.text }; });
+        }
+
+        function useRemote() {
+          if (!REMOTE_URL) { show("#chUnavail"); return; }
+          backend = "remote";
+          $("#chLi1").innerHTML = "سند <strong>ذكاء اصطناعي</strong> وقد يخطئ. ليس طبيباً ولا يعطي تشخيصاً أو جرعات.";
+          $("#chLi2").innerHTML = "رسائلك <strong>تُرسل عبر خادم وسيط خاص بالتطبيق إلى خدمة ذكاء اصطناعي خارجية (OpenRouter)</strong> ليكتب الرد. الموديلات المجانية قد يحتفظ بها مزوّدها. لا تكتب اسمك الكامل ولا رقمك ولا عنوانك. التطبيق نفسه لا يحفظ المحادثة.";
+          $("#chAgreeTxt").textContent = "قرأت ما سبق وأوافق على إرسال رسائلي إلى خدمة الذكاء الاصطناعي";
+          NB.db.get("chatConsent", null).then(function (c) { if (!alive()) return; if (c && c.v === 1 && c.b === "remote") enter(); else show("#chConsent"); });
+        }
+
         function send(text) {
           text = String(text || "").trim();
           if (!text || pending) return;
@@ -90,6 +110,7 @@
           $("#chInput").value = "";
           contextText().then(function (ctx) {
             ctrl = new AbortController();
+            if (backend === "remote") return remoteAsk(text, ctx, ctrl.signal);
             var prompt = P.build(state.history, text, ctx);
             return sample(prompt, {
               signal: ctrl.signal, cache: false, modelTier: "default",
@@ -136,19 +157,19 @@
         $("#chStart").addEventListener("click", function () {
           if (!$("#chAgree").checked) { $("#chAgreeErr").hidden = false; $("#chAgree").focus(); return; }
           $("#chAgreeErr").hidden = true;
-          NB.db.set("chatConsent", { at: Date.now(), v: 1 }).then(function () { if (alive()) enter(); });
+          NB.db.set("chatConsent", { at: Date.now(), v: 1, b: backend }).then(function () { if (alive()) enter(); });
         });
         $("#chAgree").addEventListener("change", function () { $("#chAgreeErr").hidden = true; });
 
         /* Availability: only inside Claude. Without window.claude we know at once. */
-        if (!(window.claude && typeof window.claude.use === "function")) { show("#chUnavail"); return; }
+        if (!(window.claude && typeof window.claude.use === "function")) { useRemote(); return; }
         var timeout = new Promise(function (res) { setTimeout(function () { res(null); }, 8000); });
         Promise.race([window.claude.use("sample"), timeout]).then(function (s) {
           if (!alive()) return;
-          if (typeof s !== "function") { show("#chUnavail"); return; }
+          if (typeof s !== "function") { useRemote(); return; }
           sample = s;
-          return NB.db.get("chatConsent", null).then(function (c) { if (!alive()) return; if (c && c.v === 1) enter(); else show("#chConsent"); });
-        }, function () { if (alive()) show("#chUnavail"); });
+          return NB.db.get("chatConsent", null).then(function (c) { if (!alive()) return; if (c && c.v === 1 && (c.b || "claude") === "claude") enter(); else show("#chConsent"); });
+        }, function () { if (alive()) useRemote(); });
 
         return function () { if (ctrl) ctrl.abort(); };
       }
