@@ -32,23 +32,29 @@ export default {
     if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "bad_input" }, 400);
     const ctx = typeof body.context === "string" ? body.context.slice(0, 400) : "";
     const system = SYSTEM + (ctx ? "\n\nسياق اختياري وافق المستخدم على مشاركته: " + ctx : "");
-    let r;
-    try {
-      r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: { Authorization: "Bearer " + env.OPENROUTER_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: env.MODEL || "openrouter/free",
-          max_tokens: 300,
-          messages: [{ role: "system", content: system }, ...msgs],
-        }),
-      });
-    } catch (e) { return json({ error: "upstream" }, 502); }
-    if (r.status === 429) return json({ error: "rate_limited" }, 429);
-    if (!r.ok) return json({ error: "upstream" }, 502);
-    const data = await r.json();
-    const text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-    if (!text) return json({ error: "empty" }, 502);
-    return json({ text: String(text).trim() });
+    const models = [env.MODEL, "nvidia/nemotron-3-ultra-550b-a55b:free", "z-ai/glm-5.3:free", "openrouter/free"]
+      .filter(Boolean).filter((m, k, a) => a.indexOf(m) === k).slice(0, 3);
+    let lastStatus = 502;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + env.OPENROUTER_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            models,
+            max_tokens: 1500,
+            reasoning: { effort: "low" },
+            messages: [{ role: "system", content: system }, ...msgs],
+          }),
+        });
+        if (r.status === 429) return json({ error: "rate_limited" }, 429);
+        if (!r.ok) { lastStatus = r.status; continue; }
+        const data = await r.json();
+        let text = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        text = String(text || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+        if (text) return json({ text });
+      } catch (e) { /* try again */ }
+    }
+    return json({ error: "upstream", status: lastStatus }, 502);
   },
 };
